@@ -3,9 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/news_article.dart';
 import '../../providers/news_provider.dart';
 import '../../widgets/link_preview_card.dart';
-import '../../providers/voice_provider.dart';
-import '../../services/voice_navigation_handler.dart';
-import '../../widgets/voice_button.dart';
 import '../add_article_screen.dart';
 import '../article_detail_screen.dart';
 
@@ -19,7 +16,6 @@ class NewsHomeScreen extends ConsumerStatefulWidget {
 class _NewsHomeScreenState extends ConsumerState<NewsHomeScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _searchController = TextEditingController();
-  bool _isSearching = false;
   String _searchQuery = '';
 
   @override
@@ -28,20 +24,6 @@ class _NewsHomeScreenState extends ConsumerState<NewsHomeScreen> with SingleTick
     _tabController = TabController(length: 4, vsync: this);
     _tabController.addListener(() {
       if (mounted) setState(() {});
-    });
-    
-    // Check for voice search term
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final voiceSearch = ref.read(voiceSearchProvider);
-      if (voiceSearch != null && voiceSearch.isNotEmpty) {
-        _searchController.text = voiceSearch;
-        setState(() {
-          _isSearching = true;
-          _searchQuery = voiceSearch;
-        });
-        // Clear the voice search after using it
-        ref.read(voiceSearchProvider.notifier).state = null;
-      }
     });
   }
 
@@ -194,29 +176,20 @@ class _NewsHomeScreenState extends ConsumerState<NewsHomeScreen> with SingleTick
       body: SafeArea(
         child: Column(
           children: [
-            // Header with voice button
+            // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('News Feed', style: theme.textTheme.headlineLarge),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Your saved articles and stories',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xFFA6ADBD),
-                          ),
-                        ),
-                      ],
+                  Text('News Feed', style: theme.textTheme.headlineLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Your saved articles and stories',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFFA6ADBD),
                     ),
                   ),
-                  const VoiceButton(),
                 ],
               ),
             ),

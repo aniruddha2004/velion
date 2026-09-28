@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/news_provider.dart';
-import '../widgets/voice_overlay.dart';
-import '../providers/voice_provider.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -71,50 +69,19 @@ class DashboardScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Top bar
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [Color(0xFF6878FF), Color(0xFF3B82F6)],
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Icon(
-                                Icons.auto_awesome,
-                                color: Colors.white,
-                                size: 22,
-                              ),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF6878FF), Color(0xFF3B82F6)],
                             ),
-                            // Voice button
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [Color(0xFF4ECDC4), Color(0xFF44B09E)],
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: GestureDetector(
-                                onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (context) => VoiceOverlay(
-                                      onClose: () => Navigator.pop(context),
-                                    ),
-                                  );
-                                },
-                                child: const Icon(
-                                  Icons.mic,
-                                  color: Colors.white,
-                                  size: 22,
-                                ),
-                              ),
-                            ),
-                          ],
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome,
+                            color: Colors.white,
+                            size: 22,
+                          ),
                         ),
                         const SizedBox(height: 28),
                         // Greeting
@@ -410,16 +377,6 @@ class _OverviewCard extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  void _showVoiceOverlay(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => VoiceOverlay(
-        onClose: () => Navigator.pop(context),
       ),
     );
   }

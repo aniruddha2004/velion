@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/news_provider.dart';
-import '../widgets/voice_button.dart';
-import '../widgets/voice_overlay.dart';
 import 'news/news_home_screen.dart';
 import 'doc/doc_home_screen.dart';
 
@@ -18,32 +16,24 @@ class DiscoverScreen extends ConsumerWidget {
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // Header with voice button
+            // Header
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Discover',
-                            style: theme.textTheme.headlineLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Explore all your features',
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: const Color(0xFFA6ADBD),
-                            ),
-                          ),
-                        ],
+                    Text(
+                      'Discover',
+                      style: theme.textTheme.headlineLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Explore all your features',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: const Color(0xFFA6ADBD),
                       ),
                     ),
-                    const VoiceButton(),
                   ],
                 ),
               ),

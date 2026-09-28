@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/doc_provider.dart';
 import '../../models/doc_group.dart';
-import '../../widgets/voice_button.dart';
 import 'doc_group_detail_screen.dart';
 import 'doc_create_group_screen.dart';
 
@@ -151,7 +150,7 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header with voice button
+            // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
               child: Row(
@@ -188,7 +187,6 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
                       ],
                     ),
                   ),
-                  const VoiceButton(),
                   IconButton(
                     onPressed: _showCreateGroupDialog,
                     icon: Container(
