@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/news_article.dart';
 import '../../providers/news_provider.dart';
+import '../../widgets/app_page_header.dart';
 import '../../widgets/link_preview_card.dart';
 import '../add_article_screen.dart';
 import '../article_detail_screen.dart';
@@ -170,28 +171,15 @@ class _NewsHomeScreenState extends ConsumerState<NewsHomeScreen> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('News Feed', style: theme.textTheme.headlineLarge),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Your saved articles and stories',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFFA6ADBD),
-                    ),
-                  ),
-                ],
-              ),
+            const AppPageHeader(
+              title: 'News Feed',
+              subtitle: 'Your saved articles and stories',
+              icon: Icons.article_outlined,
             ),
             const SizedBox(height: 20),
 

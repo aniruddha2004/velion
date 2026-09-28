@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/news_provider.dart';
+import '../widgets/app_page_header.dart';
 import 'news/news_home_screen.dart';
 import 'doc/doc_home_screen.dart';
 
@@ -9,7 +10,6 @@ class DiscoverScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final articleCountAsync = ref.watch(articleCountProvider);
 
     return Scaffold(
@@ -17,27 +17,14 @@ class DiscoverScreen extends ConsumerWidget {
         child: CustomScrollView(
           slivers: [
             // Header
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Discover',
-                      style: theme.textTheme.headlineLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Explore all your features',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: const Color(0xFFA6ADBD),
-                      ),
-                    ),
-                  ],
-                ),
+            const SliverToBoxAdapter(
+              child: AppPageHeader(
+                title: 'Discover',
+                subtitle: 'Explore all your features',
+                icon: Icons.grid_view_outlined,
               ),
             ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
 
             // Features Grid
             SliverPadding(

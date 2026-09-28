@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/doc_provider.dart';
+import '../../widgets/app_page_header.dart';
 import '../../models/doc_group.dart';
 import 'doc_group_detail_screen.dart';
 import 'doc_create_group_screen.dart';
@@ -138,7 +139,6 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final groupsAsync = ref.watch(docGroupsProvider);
     final searchQuery = _searchController.text;
     final searchResults = searchQuery.isNotEmpty
@@ -151,60 +151,28 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
         child: Column(
           children: [
             // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF4ECDC4), Color(0xFF44B09E)],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.folder_outlined,
-                      color: Colors.white,
-                      size: 22,
-                    ),
+            AppPageHeader(
+              title: 'Documents',
+              subtitle: 'Organize your files in groups',
+              icon: Icons.folder_outlined,
+              gradientColors: const [Color(0xFF4ECDC4), Color(0xFF44B09E)],
+              trailing: IconButton(
+                onPressed: _showCreateGroupDialog,
+                icon: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF4ECDC4).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Documents',
-                          style: theme.textTheme.headlineSmall,
-                        ),
-                        Text(
-                          'Organize your files in groups',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFF5A5A6A),
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: const Icon(
+                    Icons.add,
+                    color: Color(0xFF4ECDC4),
+                    size: 20,
                   ),
-                  IconButton(
-                    onPressed: _showCreateGroupDialog,
-                    icon: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF4ECDC4).withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.add,
-                        color: Color(0xFF4ECDC4),
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
+            const SizedBox(height: 16),
 
             // Search Bar
             Padding(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/settings_provider.dart';
+import '../widgets/app_page_header.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -58,25 +59,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             // Header
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Settings', style: theme.textTheme.headlineLarge),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Configure your AI assistant',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFFA6ADBD),
-                      ),
-                    ),
-                  ],
-                ),
+            const SliverToBoxAdapter(
+              child: AppPageHeader(
+                title: 'Settings',
+                subtitle: 'Configure your AI assistant',
+                icon: Icons.settings_outlined,
               ),
             ),
-            const SizedBox(height: 28),
+            const SliverToBoxAdapter(child: SizedBox(height: 28)),
 
             // AI Provider Section
             SliverToBoxAdapter(

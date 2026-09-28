@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/news_provider.dart';
+import '../widgets/app_page_header.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -63,67 +64,34 @@ class DashboardScreen extends ConsumerWidget {
               slivers: [
                 // Header
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  child: AppPageHeader(
+                    title: 'Welcome to VELION',
+                    overline: _getGreeting(),
+                    icon: Icons.auto_awesome,
+                    titleWidget: Row(
                       children: [
-                        // Top bar
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF6878FF), Color(0xFF3B82F6)],
-                            ),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(
-                            Icons.auto_awesome,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-                        // Greeting
                         Text(
-                          _getGreeting(),
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: const Color(0xFFA6ADBD),
+                          'Welcome to ',
+                          style: theme.textTheme.headlineLarge,
+                        ),
+                        ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            colors: [Color(0xFF6878FF), Color(0xFFF4F6FB)],
+                          ).createShader(bounds),
+                          child: Text(
+                            'VELION',
+                            style: theme.textTheme.headlineLarge?.copyWith(
+                              color: Colors.white,
+                              letterSpacing: 0.18,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Text(
-                              'Welcome to ',
-                              style: theme.textTheme.headlineLarge,
-                            ),
-                            ShaderMask(
-                              shaderCallback: (bounds) => const LinearGradient(
-                                colors: [Color(0xFF6878FF), Color(0xFFF4F6FB)],
-                              ).createShader(bounds),
-                              child: Text(
-                                'VELION',
-                                style: theme.textTheme.headlineLarge?.copyWith(
-                                  color: Colors.white,
-                                  letterSpacing: 0.18,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Your personal assistant for news, docs, and more.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: const Color(0xFF5A5A6A),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
                       ],
                     ),
+                    subtitle: 'Your personal assistant for news, docs, and more.',
                   ),
                 ),
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
 
                 // Quick Actions Section
                 SliverToBoxAdapter(
