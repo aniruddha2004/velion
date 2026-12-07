@@ -46,6 +46,19 @@ android {
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
+        main.assets.srcDirs += 'bundled-ai/assets'
+        main.jniLibs.srcDirs += 'bundled-ai/jniLibs'
+    }
+
+    androidResources {
+        noCompress += ['gguf']
+    }
+
+    packagingOptions {
+        jniLibs {
+            // The Android linker must be able to launch the packaged executable.
+            useLegacyPackaging = true
+        }
     }
 
     defaultConfig {
@@ -86,4 +99,13 @@ flutter {
 
 dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
+}
+
+tasks.named('preBuild').configure {
+    doFirst {
+        if (!file('bundled-ai/assets/qwen3.5-0.8b-q4_k_m.gguf').isFile() ||
+            !file('bundled-ai/jniLibs/arm64-v8a/libvelion_completion.so').isFile()) {
+            throw new GradleException('Prepare the bundled Android model with scripts/prepare_android_ai.sh.')
+        }
+    }
 }

@@ -96,3 +96,6 @@ INSTALL_ON_PHONE.md
 PLAY_STORE_GUIDE.md
 SETUP_INSTRUCTIONS.md
 TESTING_CHECKLIST.md
+
+# Downloaded model weights and Android inference runtime
+/android/app/bundled-ai/

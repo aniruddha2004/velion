@@ -60,16 +60,16 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF16181F),
+        backgroundColor: const Color(0xFF161A24),
         title: const Text('Rename File', style: TextStyle(color: Colors.white)),
         content: TextField(
           controller: nameController,
           style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(
             hintText: 'File name',
-            hintStyle: TextStyle(color: Color(0xFF5A5A6A)),
+            hintStyle: TextStyle(color: Color(0xFFA6ADBD)),
             filled: true,
-            fillColor: Color(0xFF1E2029),
+            fillColor: Color(0xFF1E2331),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(12)),
               borderSide: BorderSide.none,
@@ -144,7 +144,7 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF16181F),
+        backgroundColor: const Color(0xFF161A24),
         title: const Text('Delete Document', style: TextStyle(color: Colors.white)),
         content: Text(
           'Are you sure you want to delete "${document.name}"?',
@@ -177,7 +177,7 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
   void _showDocumentOptions(DocDocument document) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF16181F),
+      backgroundColor: const Color(0xFF161A24),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -279,7 +279,7 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
                           Text(
                             '${group?.documentIds.length ?? 0} documents',
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFF5A5A6A),
+                              color: const Color(0xFFA6ADBD),
                             ),
                           ),
                         ],
@@ -313,20 +313,20 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF16181F),
+                  color: const Color(0xFF161A24),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF1E2029)),
+                  border: Border.all(color: const Color(0xFF1E2331)),
                 ),
                 child: TextField(
                   controller: _searchController,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: 'Search documents...',
-                    hintStyle: const TextStyle(color: Color(0xFF5A5A6A)),
-                    prefixIcon: const Icon(Icons.search, color: Color(0xFF5A5A6A)),
+                    hintStyle: const TextStyle(color: Color(0xFFA6ADBD)),
+                    prefixIcon: const Icon(Icons.search, color: Color(0xFFA6ADBD)),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: Color(0xFF5A5A6A)),
+                            icon: const Icon(Icons.clear, color: Color(0xFFA6ADBD)),
                             onPressed: () {
                               _searchController.clear();
                               setState(() {});
@@ -397,7 +397,7 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
           return const Center(
             child: Text(
               'No documents found',
-              style: TextStyle(color: Color(0xFF5A5A6A)),
+              style: TextStyle(color: Color(0xFFA6ADBD)),
             ),
           );
         }
@@ -429,7 +429,7 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E2029),
+              color: const Color(0xFF1E2331),
               borderRadius: BorderRadius.circular(24),
             ),
             child: const Icon(
@@ -451,7 +451,7 @@ class _DocGroupDetailScreenState extends ConsumerState<DocGroupDetailScreen> {
           const Text(
             'Upload your first document to this group',
             style: TextStyle(
-              color: Color(0xFF5A5A6A),
+              color: Color(0xFFA6ADBD),
               fontSize: 14,
             ),
           ),
@@ -495,9 +495,9 @@ class _DocumentCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF16181F),
+          color: const Color(0xFF161A24),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF1E2029)),
+          border: Border.all(color: const Color(0xFF1E2331)),
         ),
         child: Row(
           children: [
@@ -532,7 +532,7 @@ class _DocumentCard extends StatelessWidget {
                   Text(
                     '${document.displaySize} • ${document.fileExtension.toUpperCase()}',
                     style: const TextStyle(
-                      color: Color(0xFF5A5A6A),
+                      color: Color(0xFFA6ADBD),
                       fontSize: 12,
                     ),
                   ),
@@ -543,7 +543,7 @@ class _DocumentCard extends StatelessWidget {
               onPressed: onOptions,
               icon: const Icon(
                 Icons.more_vert,
-                color: Color(0xFF5A5A6A),
+                color: Color(0xFFA6ADBD),
                 size: 20,
               ),
             ),
@@ -577,7 +577,7 @@ class _MoveCopyDialogState extends ConsumerState<_MoveCopyDialog> {
     final groupsAsync = ref.watch(docGroupsProvider);
 
     return Dialog(
-      backgroundColor: const Color(0xFF16181F),
+      backgroundColor: const Color(0xFF161A24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         width: double.infinity,
@@ -588,7 +588,7 @@ class _MoveCopyDialogState extends ConsumerState<_MoveCopyDialog> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0xFF1E2029))),
+                border: Border(bottom: BorderSide(color: Color(0xFF1E2331))),
               ),
               child: Row(
                 children: [
@@ -619,7 +619,7 @@ class _MoveCopyDialogState extends ConsumerState<_MoveCopyDialog> {
                         Text(
                           widget.document.name,
                           style: const TextStyle(
-                            color: Color(0xFF5A5A6A),
+                            color: Color(0xFFA6ADBD),
                             fontSize: 13,
                           ),
                           maxLines: 1,
@@ -642,7 +642,7 @@ class _MoveCopyDialogState extends ConsumerState<_MoveCopyDialog> {
                     return const Center(
                       child: Text(
                         'No other groups available',
-                        style: TextStyle(color: Color(0xFF5A5A6A)),
+                        style: TextStyle(color: Color(0xFFA6ADBD)),
                       ),
                     );
                   }
@@ -668,19 +668,19 @@ class _MoveCopyDialogState extends ConsumerState<_MoveCopyDialog> {
                         ),
                         subtitle: Text(
                           '${group.documentIds.length} documents',
-                          style: const TextStyle(color: Color(0xFF5A5A6A), fontSize: 12),
+                          style: const TextStyle(color: Color(0xFFA6ADBD), fontSize: 12),
                         ),
                         secondary: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? const Color(0xFF4ECDC4).withOpacity(0.2)
-                                : const Color(0xFF1E2029),
+                                : const Color(0xFF1E2331),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
                             Icons.folder,
-                            color: isSelected ? const Color(0xFF4ECDC4) : const Color(0xFF5A5A6A),
+                            color: isSelected ? const Color(0xFF4ECDC4) : const Color(0xFFA6ADBD),
                           ),
                         ),
                         activeColor: const Color(0xFF4ECDC4),
@@ -700,7 +700,7 @@ class _MoveCopyDialogState extends ConsumerState<_MoveCopyDialog> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0xFF1E2029))),
+                border: Border(top: BorderSide(color: Color(0xFF1E2331))),
               ),
               child: Row(
                 children: [

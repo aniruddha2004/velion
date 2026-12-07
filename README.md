@@ -42,6 +42,19 @@ dart run build_runner build
 flutter run
 ```
 
+### Bundled Android AI
+
+Run `./scripts/prepare_android_ai.sh` once before building Android. It downloads
+and checks the pinned Qwen 3.5-0.8B Q4_K_M weights and official llama.cpp ARM64
+runtime. The Android build packages them into the APK. The phone does not
+download the weights after installation.
+
+Use `flutter build apk --target-platform android-arm64` for an ARM64 APK.
+Qwen runs locally on saved article text on ARM64 devices with Android 9 or newer. Settings also supports Google Gemini
+with a user-supplied API key. The first local request prepares the model in app
+storage, so the device needs space for both the installed asset and its working
+copy.
+
 ### Building for Release
 
 #### Android APK:

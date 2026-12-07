@@ -1,3 +1,4 @@
+import 'news_category_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
@@ -27,19 +28,19 @@ class LinkPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isTech = article.category == 'tech';
-    
+    final category = newsCategoryLabel(article.category);
+
     // Show loading skeleton when fetching preview
     if (isLoading) {
       return _buildLoadingCard();
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF16181F),
+        color: const Color(0xFF161A24),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1E2029), width: 0.5),
+        border: Border.all(color: const Color(0xFF1E2331), width: 0.5),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -57,44 +58,67 @@ class LinkPreviewCard extends StatelessWidget {
                     placeholder: (context, url) => Container(
                       height: 180,
                       decoration: const BoxDecoration(
-                        gradient: LinearGradient(colors: [Color(0xFF1E2029), Color(0xFF16181F)]),
+                        gradient: LinearGradient(
+                            colors: [Color(0xFF1E2331), Color(0xFF161A24)]),
                       ),
                       child: const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF6878FF)),
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Color(0xFF6878FF)),
                       ),
                     ),
                     errorWidget: (context, url, error) => Container(
                       height: 180,
                       decoration: const BoxDecoration(
-                        gradient: LinearGradient(colors: [Color(0xFF1E2029), Color(0xFF16181F)]),
+                        gradient: LinearGradient(
+                            colors: [Color(0xFF1E2331), Color(0xFF161A24)]),
                       ),
-                      child: const Icon(Icons.image_not_supported_outlined, color: Color(0xFF2A2C38), size: 48),
+                      child: const Icon(Icons.image_not_supported_outlined,
+                          color: Color(0xFF2A2C38), size: 48),
                     ),
                   ),
                   Positioned(
-                    left: 0, right: 0, bottom: 0, height: 80,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 80,
                     child: Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, const Color(0xFF16181F).withOpacity(0.9)],
+                          colors: [
+                            Colors.transparent,
+                            const Color(0xFF161A24).withOpacity(0.9)
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  Positioned(top: 14, left: 14, child: _categoryBadge(isTech)),
+                  Positioned(
+                      top: 14, left: 14, child: _categoryBadge(category)),
                   if (!article.isRead)
                     Positioned(
-                      top: 14, right: 14,
+                      top: 14,
+                      right: 14,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFF6878FF), Color(0xFF3B82F6)]),
+                          gradient: const LinearGradient(
+                              colors: [Color(0xFF6878FF), Color(0xFF3B82F6)]),
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: [BoxShadow(color: const Color(0xFF6878FF).withOpacity(0.4), blurRadius: 8)],
+                          boxShadow: [
+                            BoxShadow(
+                                color: const Color(0xFF6878FF).withOpacity(0.4),
+                                blurRadius: 8)
+                          ],
                         ),
-                        child: const Text('NEW', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
+                        child: const Text('NEW',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5)),
                       ),
                     ),
                 ],
@@ -107,14 +131,21 @@ class LinkPreviewCard extends StatelessWidget {
                   if (article.imageUrl == null)
                     Row(
                       children: [
-                        _categoryBadgeSmall(isTech),
+                        Flexible(child: _categoryBadge(category)),
                         const Spacer(),
                         if (!article.isRead)
                           Container(
-                            width: 8, height: 8,
+                            width: 8,
+                            height: 8,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6878FF), shape: BoxShape.circle,
-                              boxShadow: [BoxShadow(color: const Color(0xFF6878FF).withOpacity(0.5), blurRadius: 6)],
+                              color: const Color(0xFF6878FF),
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                    color: const Color(0xFF6878FF)
+                                        .withOpacity(0.5),
+                                    blurRadius: 6)
+                              ],
                             ),
                           ),
                       ],
@@ -126,7 +157,9 @@ class LinkPreviewCard extends StatelessWidget {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: CachedNetworkImage(
-                            imageUrl: article.faviconUrl!, width: 16, height: 16,
+                            imageUrl: article.faviconUrl!,
+                            width: 16,
+                            height: 16,
                             placeholder: (_, __) => _sourceIcon(),
                             errorWidget: (_, __, ___) => _sourceIcon(),
                           ),
@@ -138,21 +171,35 @@ class LinkPreviewCard extends StatelessWidget {
                         child: Text(
                           article.hostName.toUpperCase(),
                           style: theme.textTheme.labelSmall?.copyWith(
-                            color: const Color(0xFF6878FF), fontWeight: FontWeight.w700, letterSpacing: 0.8,
+                            color: const Color(0xFF6878FF),
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
                           ),
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Icon(Icons.access_time_rounded, size: 13, color: const Color(0xFF5A5A6A)),
+                      Icon(Icons.access_time_rounded,
+                          size: 13, color: const Color(0xFFA6ADBD)),
                       const SizedBox(width: 4),
-                      Text(_formatDate(article.addedAt), style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFF5A5A6A))),
+                      Text(_formatDate(article.addedAt),
+                          style: theme.textTheme.labelSmall
+                              ?.copyWith(color: const Color(0xFFA6ADBD))),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(article.displayTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.3), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(article.displayTitle,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis),
                   if (article.description?.isNotEmpty ?? false) ...[
                     const SizedBox(height: 8),
-                    Text(article.displayDescription, style: theme.textTheme.bodyMedium?.copyWith(color: const Color(0xFFA6ADBD), height: 1.4), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    Text(article.displayDescription,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: const Color(0xFFA6ADBD), height: 1.4),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis),
                   ],
                   const SizedBox(height: 14),
                   Row(
@@ -169,20 +216,34 @@ class LinkPreviewCard extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.open_in_new_rounded, size: 14, color: const Color(0xFF6878FF)),
+                                Icon(Icons.open_in_new_rounded,
+                                    size: 14, color: const Color(0xFF6878FF)),
                                 const SizedBox(width: 6),
-                                Text('Open', style: TextStyle(color: const Color(0xFF6878FF), fontWeight: FontWeight.w600, fontSize: 12)),
+                                Text('Open',
+                                    style: TextStyle(
+                                        color: const Color(0xFF6878FF),
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12)),
                               ],
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      _actionButton(icon: Icons.swap_horiz_rounded, onTap: onChangeCategory),
+                      _actionButton(
+                          icon: Icons.swap_horiz_rounded,
+                          onTap: onChangeCategory),
                       const SizedBox(width: 6),
-                      _actionButton(icon: isArchived ? Icons.unarchive_outlined : Icons.archive_outlined, onTap: onArchive),
+                      _actionButton(
+                          icon: isArchived
+                              ? Icons.unarchive_outlined
+                              : Icons.archive_outlined,
+                          onTap: onArchive),
                       const SizedBox(width: 6),
-                      _actionButton(icon: Icons.delete_outline_rounded, onTap: onDelete, color: const Color(0xFFFF5252)),
+                      _actionButton(
+                          icon: Icons.delete_outline_rounded,
+                          onTap: onDelete,
+                          color: const Color(0xFFFF5252)),
                     ],
                   ),
                 ],
@@ -194,7 +255,8 @@ class LinkPreviewCard extends StatelessWidget {
     );
   }
 
-  Widget _actionButton({required IconData icon, VoidCallback? onTap, Color? color}) {
+  Widget _actionButton(
+      {required IconData icon, VoidCallback? onTap, Color? color}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -208,46 +270,34 @@ class LinkPreviewCard extends StatelessWidget {
     );
   }
 
-  Widget _categoryBadge(bool isTech) {
+  Widget _categoryBadge(String category) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      constraints: const BoxConstraints(maxWidth: 160),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: isTech ? const [Color(0xFF6878FF), Color(0xFF3B82F6)] : const [Color(0xFF4ECDC4), Color(0xFF44B09E)]),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(isTech ? Icons.computer_outlined : Icons.public_outlined, size: 12, color: Colors.white),
-          const SizedBox(width: 4),
-          Text(isTech ? 'TECH' : 'GENERAL', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
-        ],
-      ),
-    );
-  }
-
-  Widget _categoryBadgeSmall(bool isTech) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: isTech ? const [Color(0xFF6878FF), Color(0xFF3B82F6)] : const [Color(0xFF4ECDC4), Color(0xFF44B09E)]),
+        color: const Color(0xFF303861),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(isTech ? Icons.computer_outlined : Icons.public_outlined, size: 11, color: Colors.white),
-          const SizedBox(width: 4),
-          Text(isTech ? 'TECH' : 'GENERAL', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
-        ],
+      child: Text(
+        category,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Color(0xFFDCE1FF),
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
 
   Widget _sourceIcon() {
     return Container(
-      width: 16, height: 16,
-      decoration: BoxDecoration(color: const Color(0xFF1E2029), borderRadius: BorderRadius.circular(4)),
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(
+          color: const Color(0xFF1E2331),
+          borderRadius: BorderRadius.circular(4)),
       child: const Icon(Icons.language, size: 10, color: Color(0xFF6878FF)),
     );
   }
@@ -264,12 +314,12 @@ class LinkPreviewCard extends StatelessWidget {
 
   Widget _buildLoadingCard() {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFF1E2029),
+      baseColor: const Color(0xFF1E2331),
       highlightColor: const Color(0xFF2A2C38),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xFF16181F),
+          color: const Color(0xFF161A24),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -280,7 +330,7 @@ class LinkPreviewCard extends StatelessWidget {
               height: 180,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: const Color(0xFF1E2029),
+                color: const Color(0xFF1E2331),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
               ),
             ),
@@ -292,34 +342,66 @@ class LinkPreviewCard extends StatelessWidget {
                   // Placeholder for source row
                   Row(
                     children: [
-                      Container(width: 16, height: 16, color: const Color(0xFF1E2029)),
+                      Container(
+                          width: 16,
+                          height: 16,
+                          color: const Color(0xFF1E2331)),
                       const SizedBox(width: 8),
-                      Container(width: 80, height: 12, color: const Color(0xFF1E2029)),
+                      Container(
+                          width: 80,
+                          height: 12,
+                          color: const Color(0xFF1E2331)),
                       const Spacer(),
-                      Container(width: 60, height: 10, color: const Color(0xFF1E2029)),
+                      Container(
+                          width: 60,
+                          height: 10,
+                          color: const Color(0xFF1E2331)),
                     ],
                   ),
                   const SizedBox(height: 12),
                   // Placeholder for title
-                  Container(width: double.infinity, height: 18, color: const Color(0xFF1E2029)),
+                  Container(
+                      width: double.infinity,
+                      height: 18,
+                      color: const Color(0xFF1E2331)),
                   const SizedBox(height: 8),
-                  Container(width: double.infinity * 0.7, height: 18, color: const Color(0xFF1E2029)),
+                  Container(
+                      width: double.infinity * 0.7,
+                      height: 18,
+                      color: const Color(0xFF1E2331)),
                   const SizedBox(height: 8),
                   // Placeholder for description
-                  Container(width: double.infinity, height: 14, color: const Color(0xFF1E2029)),
+                  Container(
+                      width: double.infinity,
+                      height: 14,
+                      color: const Color(0xFF1E2331)),
                   const SizedBox(height: 6),
-                  Container(width: double.infinity * 0.8, height: 14, color: const Color(0xFF1E2029)),
+                  Container(
+                      width: double.infinity * 0.8,
+                      height: 14,
+                      color: const Color(0xFF1E2331)),
                   const SizedBox(height: 16),
                   // Placeholder for action buttons
                   Row(
                     children: [
-                      Expanded(child: Container(height: 36, color: const Color(0xFF1E2029))),
+                      Expanded(
+                          child: Container(
+                              height: 36, color: const Color(0xFF1E2331))),
                       const SizedBox(width: 8),
-                      Container(width: 36, height: 36, color: const Color(0xFF1E2029)),
+                      Container(
+                          width: 36,
+                          height: 36,
+                          color: const Color(0xFF1E2331)),
                       const SizedBox(width: 6),
-                      Container(width: 36, height: 36, color: const Color(0xFF1E2029)),
+                      Container(
+                          width: 36,
+                          height: 36,
+                          color: const Color(0xFF1E2331)),
                       const SizedBox(width: 6),
-                      Container(width: 36, height: 36, color: const Color(0xFF1E2029)),
+                      Container(
+                          width: 36,
+                          height: 36,
+                          color: const Color(0xFF1E2331)),
                     ],
                   ),
                 ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_generative_ai/google_generative_ai.dart' as genai;
+import '../services/article_ai_service.dart';
+import '../services/settings_service.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import '../models/news_article.dart';
 import '../providers/ai_provider.dart';
@@ -25,11 +26,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   String? _errorMessage;
 
   String? _sessionId;
-  genai.ChatSession? _chatSession;
+  ArticleChatAsk? _ask;
+  Future<ChatResponse>? _pendingResponse;
+  late final ArticleAiService _aiService;
+  bool _onDevice = false;
 
   @override
   void initState() {
     super.initState();
+    _aiService = ref.read(articleAiServiceProvider);
     _initChat();
   }
 
@@ -42,29 +47,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _initChat() async {
-    final isConfigured = await ref.read(settingsServiceProvider).isAIConfigured();
+    final settings = ref.read(settingsServiceProvider);
+    final mode = await settings.getAIProvider();
+    final isConfigured = await settings.isAIConfigured();
+    if (!mounted) return;
+    _onDevice = mode == AiMode.onDevice;
     if (!isConfigured) {
       setState(() {
         _isInitializing = false;
-        _errorMessage = 'AI not configured. Please set up your Gemini API key in Settings.';
+        _errorMessage = _onDevice
+            ? 'On-device AI is unavailable on this device.'
+            : 'Enter your Gemini API key in Settings.';
       });
       return;
     }
 
     // Fetch full article content if not already stored
     String? fullContent = widget.article.fullContent;
-    if (fullContent == null || fullContent.isEmpty) {
+    if (!_onDevice && (fullContent == null || fullContent.isEmpty)) {
       final previewService = ref.read(linkPreviewServiceProvider);
-      fullContent = await previewService.fetchFullArticleContent(widget.article.url);
+      fullContent =
+          await previewService.fetchFullArticleContent(widget.article.url);
       if (fullContent != null) {
-        final article = widget.article;
-        final updated = article.copyWith(fullContent: fullContent);
-        await ref.read(newsRepositoryProvider).updateArticle(updated);
+        if (!mounted) return;
+        await ref.read(newsRepositoryProvider).updateArticle(
+              widget.article.id,
+              (article) => article.copyWith(fullContent: fullContent),
+            );
       }
     }
 
-    final geminiService = ref.read(geminiServiceProvider);
-    final result = await geminiService.startChatSession(
+    if (!mounted) return;
+    final result = await _aiService.startChatSession(
       articleId: widget.article.id,
       articleTitle: widget.article.displayTitle,
       articleDescription: widget.article.description,
@@ -72,7 +86,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       fullContent: fullContent,
     );
 
-    if (!mounted) return;
+    if (!mounted) {
+      if (result.sessionId != null) {
+        await _aiService.endChatSession(result.sessionId!, widget.article.id);
+      }
+      return;
+    }
 
     if (result.error != null) {
       setState(() {
@@ -84,21 +103,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     setState(() {
       _sessionId = result.sessionId;
-      _chatSession = result.chatSession;
+      _ask = result.ask;
       _isInitializing = false;
     });
   }
 
   Future<void> _endSession() async {
-    if (_sessionId != null) {
-      final geminiService = ref.read(geminiServiceProvider);
-      await geminiService.endChatSession(_sessionId!, widget.article.id);
-    }
+    final sessionId = _sessionId;
+    if (sessionId == null) return;
+    await _aiService.cancel(sessionId);
+    await _pendingResponse;
+    await _aiService.endChatSession(sessionId, widget.article.id);
   }
 
   Future<void> _sendMessage() async {
     final text = _messageController.text.trim();
-    if (text.isEmpty || _chatSession == null || _sessionId == null) return;
+    final ask = _ask;
+    if (text.isEmpty || ask == null || _isLoading) return;
 
     _messageController.clear();
 
@@ -110,13 +131,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     _scrollToBottom();
 
-    final geminiService = ref.read(geminiServiceProvider);
-    final response = await geminiService.sendMessage(
-      sessionId: _sessionId!,
-      articleId: widget.article.id,
-      chatSession: _chatSession!,
-      message: text,
-    );
+    final streamed = StringBuffer();
+    final replyIndex = _messages.length;
+    final pending = ask(text, onChunk: (chunk) {
+      if (!mounted) return;
+      streamed.write(chunk);
+      setState(() {
+        final reply =
+            _ChatMessage(role: 'assistant', content: streamed.toString());
+        if (_messages.length == replyIndex) {
+          _messages.add(reply);
+        } else {
+          _messages[replyIndex] = reply;
+        }
+      });
+      _scrollToBottom();
+    });
+    _pendingResponse = pending;
+    final response = await pending;
+    _pendingResponse = null;
 
     if (!mounted) return;
 
@@ -125,7 +158,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (response.error != null) {
         _errorMessage = response.error;
       } else if (response.text != null) {
-        _messages.add(_ChatMessage(role: 'assistant', content: response.text!));
+        final reply = _ChatMessage(role: 'assistant', content: response.text!);
+        if (_messages.length == replyIndex) {
+          _messages.add(reply);
+        } else {
+          _messages[replyIndex] = reply;
+        }
       }
     });
 
@@ -156,7 +194,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         leading: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF16181F),
+            color: const Color(0xFF161A24),
             borderRadius: BorderRadius.circular(12),
           ),
           child: IconButton(
@@ -169,11 +207,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           children: [
             const Text(
               'Chat with AI',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700),
             ),
             Text(
               widget.article.displayTitle,
-              style: const TextStyle(color: Color(0xFF5A5A6A), fontSize: 11),
+              style: const TextStyle(color: Color(0xFFA6ADBD), fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -181,7 +222,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
       ),
       body: _isInitializing
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF6878FF)))
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF6878FF)))
           : Column(
               children: [
                 // Messages
@@ -194,28 +236,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               Container(
                                 padding: const EdgeInsets.all(20),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(colors: [Color(0xFF6878FF), Color(0xFF3B82F6)]),
+                                  gradient: const LinearGradient(colors: [
+                                    Color(0xFF6878FF),
+                                    Color(0xFF3B82F6)
+                                  ]),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-                                child: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white, size: 40),
+                                child: const Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    color: Colors.white,
+                                    size: 40),
                               ),
                               const SizedBox(height: 20),
                               Text(
                                 'Ask about this article',
-                                style: theme.textTheme.titleMedium?.copyWith(color: Colors.white),
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(color: Colors.white),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'The AI will answer based on the article content',
-                                style: theme.textTheme.bodySmall?.copyWith(color: const Color(0xFF5A5A6A)),
+                                style: theme.textTheme.bodySmall
+                                    ?.copyWith(color: const Color(0xFFA6ADBD)),
                               ),
                             ],
                           ),
                         )
                       : ListView.builder(
                           controller: _scrollController,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          itemCount: _messages.length + (_errorMessage != null ? 1 : 0),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          itemCount: _messages.length +
+                              (_errorMessage != null ? 1 : 0),
                           itemBuilder: (context, index) {
                             if (index < _messages.length) {
                               return _buildMessageBubble(_messages[index]);
@@ -227,16 +279,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFF5252).withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFFFF5252).withOpacity(0.3)),
+                                border: Border.all(
+                                    color: const Color(0xFFFF5252)
+                                        .withOpacity(0.3)),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.error_outline, color: Color(0xFFFF5252), size: 18),
+                                  const Icon(Icons.error_outline,
+                                      color: Color(0xFFFF5252), size: 18),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
                                       _errorMessage!,
-                                      style: const TextStyle(color: Color(0xFFFF5252), fontSize: 13),
+                                      style: const TextStyle(
+                                          color: Color(0xFFFF5252),
+                                          fontSize: 13),
                                     ),
                                   ),
                                 ],
@@ -264,7 +321,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         const SizedBox(width: 10),
                         Text(
                           'Thinking...',
-                          style: const TextStyle(color: Color(0xFF5A5A6A), fontSize: 13),
+                          style: const TextStyle(
+                              color: Color(0xFFA6ADBD), fontSize: 13),
                         ),
                       ],
                     ),
@@ -275,27 +333,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   decoration: const BoxDecoration(
                     color: Color(0xFF0B0D12),
-                    border: Border(top: BorderSide(color: Color(0xFF1E2029), width: 0.5)),
+                    border: Border(
+                        top: BorderSide(color: Color(0xFF1E2331), width: 0.5)),
                   ),
                   child: SafeArea(
                     top: false,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFF16181F),
+                        color: const Color(0xFF161A24),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFF1E2029), width: 0.5),
+                        border: Border.all(
+                            color: const Color(0xFF1E2331), width: 0.5),
                       ),
                       child: Row(
                         children: [
                           Expanded(
                             child: TextField(
                               controller: _messageController,
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 14),
                               decoration: const InputDecoration(
                                 hintText: 'Ask about this article...',
-                                hintStyle: TextStyle(color: Color(0xFF5A5A6A), fontSize: 14),
+                                hintStyle: TextStyle(
+                                    color: Color(0xFFA6ADBD), fontSize: 14),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 14),
                               ),
                               onSubmitted: (_) => _sendMessage(),
                             ),
@@ -303,19 +366,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           Container(
                             margin: const EdgeInsets.only(right: 6),
                             child: IconButton(
-                              onPressed: _isLoading ? null : _sendMessage,
+                              onPressed: _onDevice && _isLoading
+                                  ? () => _aiService.cancel(_sessionId!)
+                                  : _isLoading
+                                      ? null
+                                      : _sendMessage,
                               icon: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   gradient: _isLoading
                                       ? null
-                                      : const LinearGradient(colors: [Color(0xFF6878FF), Color(0xFF3B82F6)]),
-                                  color: _isLoading ? const Color(0xFF1E2029) : null,
+                                      : const LinearGradient(colors: [
+                                          Color(0xFF6878FF),
+                                          Color(0xFF3B82F6)
+                                        ]),
+                                  color: _isLoading
+                                      ? const Color(0xFF1E2331)
+                                      : null,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
-                                  Icons.send_rounded,
-                                  color: _isLoading ? const Color(0xFF5A5A6A) : Colors.white,
+                                  _onDevice && _isLoading
+                                      ? Icons.stop_rounded
+                                      : Icons.send_rounded,
+                                  color: _isLoading
+                                      ? const Color(0xFFA6ADBD)
+                                      : Colors.white,
                                   size: 18,
                                 ),
                               ),
@@ -337,17 +413,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment:
+            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!isUser) ...[
             Container(
               padding: const EdgeInsets.all(8),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0xFF6878FF), Color(0xFF3B82F6)]),
+                gradient: LinearGradient(
+                    colors: [Color(0xFF6878FF), Color(0xFF3B82F6)]),
                 borderRadius: BorderRadius.all(Radius.circular(10)),
               ),
-              child: const Icon(Icons.auto_awesome, color: Colors.white, size: 16),
+              child:
+                  const Icon(Icons.auto_awesome, color: Colors.white, size: 16),
             ),
             const SizedBox(width: 10),
           ],
@@ -357,17 +436,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               decoration: BoxDecoration(
                 color: isUser
                     ? const Color(0xFF6878FF).withOpacity(0.15)
-                    : const Color(0xFF16181F),
+                    : const Color(0xFF161A24),
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16),
                   topRight: const Radius.circular(16),
-                  bottomLeft: isUser ? const Radius.circular(16) : const Radius.circular(4),
-                  bottomRight: isUser ? const Radius.circular(4) : const Radius.circular(16),
+                  bottomLeft: isUser
+                      ? const Radius.circular(16)
+                      : const Radius.circular(4),
+                  bottomRight: isUser
+                      ? const Radius.circular(4)
+                      : const Radius.circular(16),
                 ),
                 border: Border.all(
                   color: isUser
                       ? const Color(0xFF6878FF).withOpacity(0.3)
-                      : const Color(0xFF1E2029),
+                      : const Color(0xFF1E2331),
                   width: 0.5,
                 ),
               ),
@@ -380,16 +463,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     fontSize: 14,
                     height: 1.5,
                   ),
-                  h1: TextStyle(color: isUser ? Colors.white : const Color(0xFFE0E0F0), fontSize: 18, fontWeight: FontWeight.w700),
-                  h2: TextStyle(color: isUser ? Colors.white : const Color(0xFFE0E0F0), fontSize: 16, fontWeight: FontWeight.w700),
-                  h3: TextStyle(color: isUser ? Colors.white : const Color(0xFFE0E0F0), fontSize: 14, fontWeight: FontWeight.w700),
-                  listBullet: TextStyle(color: isUser ? Colors.white70 : const Color(0xFF6878FF), fontSize: 14),
-                  code: TextStyle(color: const Color(0xFF6878FF), backgroundColor: const Color(0xFF1E2029), fontSize: 12),
-                  codeblockDecoration: BoxDecoration(color: const Color(0xFF1E2029), borderRadius: BorderRadius.circular(8)),
-                  blockquote: TextStyle(color: isUser ? Colors.white70 : const Color(0xFFA6ADBD), fontSize: 14),
-                  blockquoteDecoration: BoxDecoration(color: const Color(0xFF1E2029), borderRadius: BorderRadius.circular(4)),
-                  strong: TextStyle(color: isUser ? Colors.white : const Color(0xFFE0E0F0), fontSize: 14, fontWeight: FontWeight.w700),
-                  em: TextStyle(color: isUser ? Colors.white : const Color(0xFFE0E0F0), fontSize: 14, fontStyle: FontStyle.italic),
+                  h1: TextStyle(
+                      color: isUser ? Colors.white : const Color(0xFFE0E0F0),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700),
+                  h2: TextStyle(
+                      color: isUser ? Colors.white : const Color(0xFFE0E0F0),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700),
+                  h3: TextStyle(
+                      color: isUser ? Colors.white : const Color(0xFFE0E0F0),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700),
+                  listBullet: TextStyle(
+                      color: isUser ? Colors.white70 : const Color(0xFF6878FF),
+                      fontSize: 14),
+                  code: TextStyle(
+                      color: const Color(0xFF6878FF),
+                      backgroundColor: const Color(0xFF1E2331),
+                      fontSize: 12),
+                  codeblockDecoration: BoxDecoration(
+                      color: const Color(0xFF1E2331),
+                      borderRadius: BorderRadius.circular(8)),
+                  blockquote: TextStyle(
+                      color: isUser ? Colors.white70 : const Color(0xFFA6ADBD),
+                      fontSize: 14),
+                  blockquoteDecoration: BoxDecoration(
+                      color: const Color(0xFF1E2331),
+                      borderRadius: BorderRadius.circular(4)),
+                  strong: TextStyle(
+                      color: isUser ? Colors.white : const Color(0xFFE0E0F0),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700),
+                  em: TextStyle(
+                      color: isUser ? Colors.white : const Color(0xFFE0E0F0),
+                      fontSize: 14,
+                      fontStyle: FontStyle.italic),
                 ),
               ),
             ),
@@ -399,10 +508,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E2029),
+                color: const Color(0xFF1E2331),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.person, color: Color(0xFF6878FF), size: 16),
+              child:
+                  const Icon(Icons.person, color: Color(0xFF6878FF), size: 16),
             ),
           ],
         ],

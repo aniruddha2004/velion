@@ -26,7 +26,7 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF16181F),
+      backgroundColor: const Color(0xFF161A24),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -41,7 +41,7 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF16181F),
+        backgroundColor: const Color(0xFF161A24),
         title: const Text('Rename Group', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -51,9 +51,9 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
               style: const TextStyle(color: Colors.white),
               decoration: const InputDecoration(
                 hintText: 'Group name',
-                hintStyle: TextStyle(color: Color(0xFF5A5A6A)),
+                hintStyle: TextStyle(color: Color(0xFFA6ADBD)),
                 filled: true,
-                fillColor: Color(0xFF1E2029),
+                fillColor: Color(0xFF1E2331),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(12)),
                   borderSide: BorderSide.none,
@@ -67,9 +67,9 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
               maxLines: 2,
               decoration: const InputDecoration(
                 hintText: 'Description (optional)',
-                hintStyle: TextStyle(color: Color(0xFF5A5A6A)),
+                hintStyle: TextStyle(color: Color(0xFFA6ADBD)),
                 filled: true,
-                fillColor: Color(0xFF1E2029),
+                fillColor: Color(0xFF1E2331),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(12)),
                   borderSide: BorderSide.none,
@@ -111,7 +111,7 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF16181F),
+        backgroundColor: const Color(0xFF161A24),
         title: const Text('Delete Group', style: TextStyle(color: Colors.white)),
         content: Text(
           'Are you sure you want to delete "${group.name}"? This will also delete all ${group.documentIds.length} document(s) inside.',
@@ -155,8 +155,9 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
               title: 'Documents',
               subtitle: 'Organize your files in groups',
               icon: Icons.folder_outlined,
-              gradientColors: const [Color(0xFF4ECDC4), Color(0xFF44B09E)],
+              gradientColors: const [Color(0xFF234340), Color(0xFF192C2E)],
               trailing: IconButton(
+                tooltip: 'Create document group',
                 onPressed: _showCreateGroupDialog,
                 icon: Container(
                   padding: const EdgeInsets.all(8),
@@ -179,20 +180,20 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF16181F),
+                  color: const Color(0xFF161A24),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF1E2029)),
+                  border: Border.all(color: const Color(0xFF1E2331)),
                 ),
                 child: TextField(
                   controller: _searchController,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: 'Search groups...',
-                    hintStyle: const TextStyle(color: Color(0xFF5A5A6A)),
-                    prefixIcon: const Icon(Icons.search, color: Color(0xFF5A5A6A)),
+                    hintStyle: const TextStyle(color: Color(0xFFA6ADBD)),
+                    prefixIcon: const Icon(Icons.search, color: Color(0xFFA6ADBD)),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.clear, color: Color(0xFF5A5A6A)),
+                            icon: const Icon(Icons.clear, color: Color(0xFFA6ADBD)),
                             onPressed: () {
                               _searchController.clear();
                               setState(() {});
@@ -269,7 +270,7 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
           return const Center(
             child: Text(
               'No groups found',
-              style: TextStyle(color: Color(0xFF5A5A6A)),
+              style: TextStyle(color: Color(0xFFA6ADBD)),
             ),
           );
         }
@@ -307,7 +308,7 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFF1E2029),
+              color: const Color(0xFF1E2331),
               borderRadius: BorderRadius.circular(24),
             ),
             child: const Icon(
@@ -330,7 +331,7 @@ class _DocHomeScreenState extends ConsumerState<DocHomeScreen> {
             'Create a group to start organizing\nyour documents',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF5A5A6A),
+              color: Color(0xFFA6ADBD),
               fontSize: 14,
               height: 1.5,
             ),
@@ -371,7 +372,7 @@ class _GroupCard extends StatelessWidget {
   void _showOptionsMenu(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF16181F),
+      backgroundColor: const Color(0xFF161A24),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -421,9 +422,9 @@ class _GroupCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF16181F),
+          color: const Color(0xFF161A24),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF1E2029)),
+          border: Border.all(color: const Color(0xFF1E2331)),
         ),
         child: Row(
           children: [
@@ -457,7 +458,7 @@ class _GroupCard extends StatelessWidget {
                     Text(
                       group.description!,
                       style: const TextStyle(
-                        color: Color(0xFF5A5A6A),
+                        color: Color(0xFFA6ADBD),
                         fontSize: 13,
                       ),
                       maxLines: 1,
@@ -478,7 +479,7 @@ class _GroupCard extends StatelessWidget {
             ),
             IconButton(
               onPressed: () => _showOptionsMenu(context),
-              icon: const Icon(Icons.more_vert, color: Color(0xFF5A5A6A)),
+              icon: const Icon(Icons.more_vert, color: Color(0xFFA6ADBD)),
             ),
           ],
         ),

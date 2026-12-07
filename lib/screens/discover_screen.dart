@@ -1,191 +1,67 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/news_provider.dart';
-import '../widgets/app_page_header.dart';
-import 'news/news_home_screen.dart';
-import 'doc/doc_home_screen.dart';
 
-class DiscoverScreen extends ConsumerWidget {
+import '../widgets/app_destination_tile.dart';
+import '../widgets/app_page_header.dart';
+import 'assistant_screen.dart';
+import 'doc/doc_home_screen.dart';
+import 'news/news_home_screen.dart';
+
+class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final articleCountAsync = ref.watch(articleCountProvider);
-
+  Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // Header
-            const SliverToBoxAdapter(
-              child: AppPageHeader(
-                title: 'Discover',
-                subtitle: 'Explore all your features',
-                icon: Icons.grid_view_outlined,
-              ),
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 32),
+          children: [
+            const AppPageHeader(
+              title: 'Discover',
+              subtitle: 'Find your reading list, documents, and AI assistant.',
+              icon: Icons.grid_view_outlined,
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
-
-            // Features Grid
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              sliver: SliverGrid.count(
-                crossAxisCount: 2,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 0.85,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              child: Column(
                 children: [
-                  // News Feature Card
-                  _FeatureCard(
-                    icon: Icons.article_outlined,
+                  AppDestinationTile(
                     title: 'News',
-                    description: 'Save and organize articles from anywhere',
-                    gradient: const [Color(0xFF6878FF), Color(0xFF3B82F6)],
-                    badgeAsync: articleCountAsync,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const NewsHomeScreen()),
+                    subtitle: 'Read and organize your saved links',
+                    icon: Icons.article_outlined,
+                    accent: const Color(0xFFA6AFFF),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NewsHomeScreen(),
+                      ),
                     ),
                   ),
-
-                  // Doc Feature Card
-                  _FeatureCard(
+                  const SizedBox(height: 12),
+                  AppDestinationTile(
+                    title: 'Documents',
+                    subtitle: 'Browse and manage your files',
                     icon: Icons.folder_outlined,
-                    title: 'Docs',
-                    description: 'Store and manage your documents in groups',
-                    gradient: const [Color(0xFF4ECDC4), Color(0xFF44B09E)],
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const DocHomeScreen()),
+                    accent: const Color(0xFF79D6C6),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DocHomeScreen(),
+                      ),
                     ),
                   ),
-
-                  // Placeholder for future features
-                  _FeatureCard(
-                    icon: Icons.smart_toy_outlined,
-                    title: 'AI Chat',
-                    description: 'Coming soon',
-                    gradient: const [Color(0xFF8B7FFF), Color(0xFF6C63FF)],
-                    isDisabled: true,
-                    onTap: () {},
-                  ),
-
-                  // Placeholder for future features
-                  _FeatureCard(
-                    icon: Icons.task_alt_outlined,
-                    title: 'Tasks',
-                    description: 'Coming soon',
-                    gradient: const [Color(0xFFFFB347), Color(0xFFFFCC33)],
-                    isDisabled: true,
-                    onTap: () {},
+                  const SizedBox(height: 12),
+                  AppDestinationTile(
+                    title: 'Chat',
+                    subtitle: 'Ask Velion to search, explain, or organize',
+                    icon: Icons.chat_bubble_outline_rounded,
+                    accent: const Color(0xFFCEAAFF),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AssistantScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
-
-            const SliverToBoxAdapter(child: SizedBox(height: 100)),
-          ],
-        ),
-      ),
-    );
-  }
-
-}
-
-class _FeatureCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-  final List<Color> gradient;
-  final AsyncValue<int>? badgeAsync;
-  final bool isDisabled;
-  final VoidCallback onTap;
-
-  const _FeatureCard({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.gradient,
-    this.badgeAsync,
-    this.isDisabled = false,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: isDisabled ? null : onTap,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: isDisabled ? const Color(0xFF1E2029) : const Color(0xFF16181F),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: isDisabled ? const Color(0xFF2A2C38) : const Color(0xFF1E2029),
-            width: 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: gradient),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-                const Spacer(),
-                if (badgeAsync != null)
-                  badgeAsync!.when(
-                    data: (count) => count > 0
-                        ? Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: gradient[0].withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '$count',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                    loading: () => const SizedBox.shrink(),
-                    error: (_, __) => const SizedBox.shrink(),
-                  ),
-              ],
-            ),
-            const Spacer(),
-            Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              description,
-              style: TextStyle(
-                color: isDisabled ? const Color(0xFF5A5A6A) : const Color(0xFFA6ADBD),
-                fontSize: 12,
-                height: 1.4,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

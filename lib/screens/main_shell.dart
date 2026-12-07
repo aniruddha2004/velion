@@ -8,7 +8,7 @@ import 'dashboard_screen.dart';
 import 'discover_screen.dart';
 import 'settings_screen.dart';
 import 'news/news_home_screen.dart';
-import 'doc/doc_home_screen.dart';
+import '../widgets/news_category_picker.dart';
 import 'doc/doc_group_detail_screen.dart';
 import '../providers/news_provider.dart';
 import '../providers/doc_provider.dart';
@@ -165,7 +165,7 @@ class _MainShellState extends ConsumerState<MainShell> {
     // Decision logic - direct routing based on content type
     if (hasUrl && !hasFile) {
       // Only URLs - go directly to News
-      _handleNewsShare(url!, fromDocs: false);
+      _handleNewsShare(url!);
     } else if (hasFile && !hasUrl) {
       // Only files - go directly to Docs
       _handleDocsShare(fileShares, fromNews: false);
@@ -176,7 +176,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       // Fallback - treat as URL if any http found
       for (final file in files) {
         if (file.path.startsWith('http')) {
-          _handleNewsShare(file.path, fromDocs: false);
+          _handleNewsShare(file.path);
           return;
         }
       }
@@ -222,7 +222,7 @@ class _MainShellState extends ConsumerState<MainShell> {
               subtitle: 'Add to News section',
               onTap: () {
                 Navigator.pop(context);
-                _handleNewsShare(url, fromDocs: false);
+                _handleNewsShare(url);
               },
             ),
             const SizedBox(height: 12),
@@ -241,43 +241,37 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  void _handleNewsShare(String url, {required bool fromDocs}) async {
-    // Force navigate to News screen
-    setState(() {
-      _currentIndex = 1; // Discover tab
-    });
-    
-    // Navigate to News screen
-    await Future.delayed(const Duration(milliseconds: 100));
-    if (mounted) {
-      Navigator.push(
+  bool _savingSharedArticle = false;
+
+  Future<void> _handleNewsShare(String url) async {
+    if (_savingSharedArticle) return;
+    _savingSharedArticle = true;
+    try {
+      final category = await pickNewsCategory(
+        context,
+        title: 'Save article to category',
+      );
+      if (!mounted || category == null) return;
+
+      unawaited(Navigator.push<void>(
         context,
         MaterialPageRoute(builder: (_) => const NewsHomeScreen()),
+      ));
+      final article = await ref.read(addArticleProvider.notifier).addArticle(
+        url,
+        category: category,
       );
-    }
-
-    final notifier = ref.read(addArticleProvider.notifier);
-    final article = await notifier.addArticle(url);
-
-    _isProcessingShare = false;
-
-    if (mounted) {
-      if (article != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Article added: ${article.displayTitle}'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      } else {
-        final state = ref.read(addArticleProvider);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(state.error ?? 'Failed to add article'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      if (!mounted) return;
+      final message = article == null
+          ? ref.read(addArticleProvider).error ?? 'Failed to add article'
+          : 'Saved to ${newsCategoryLabel(article.category)}';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      );
+    } finally {
+      _savingSharedArticle = false;
+      _isProcessingShare = false;
+      _lastProcessedShareId = null;
     }
   }
 
@@ -408,7 +402,10 @@ class _MainShellState extends ConsumerState<MainShell> {
       body: IndexedStack(
         index: _currentIndex,
         children: [
-          _buildNavigator(0, const DashboardScreen()),
+          _buildNavigator(
+            0,
+            DashboardScreen(onDiscover: () => _onTabTapped(1)),
+          ),
           _buildNavigator(1, const DiscoverScreen()),
           _buildNavigator(2, const SettingsScreen()),
         ],
@@ -419,23 +416,26 @@ class _MainShellState extends ConsumerState<MainShell> {
             top: BorderSide(color: Color(0xFF1E1E38), width: 0.5),
           ),
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: _onTabTapped,
-          items: const [
-            BottomNavigationBarItem(
+        child: NavigationBar(
+          height: 68,
+          backgroundColor: const Color(0xFF10131B),
+          indicatorColor: const Color(0xFF303861),
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _onTabTapped,
+          destinations: const [
+            NavigationDestination(
               icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
+              selectedIcon: Icon(Icons.home_rounded),
               label: 'Home',
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.apps_outlined),
-              activeIcon: Icon(Icons.apps),
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_outlined),
+              selectedIcon: Icon(Icons.grid_view_rounded),
               label: 'Discover',
             ),
-            BottomNavigationBarItem(
+            NavigationDestination(
               icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings),
+              selectedIcon: Icon(Icons.settings_rounded),
               label: 'Settings',
             ),
           ],

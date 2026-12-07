@@ -1,349 +1,251 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/doc_provider.dart';
 import '../providers/news_provider.dart';
-import '../widgets/app_page_header.dart';
+import '../widgets/app_destination_tile.dart';
+import 'add_article_screen.dart';
+import 'article_detail_screen.dart';
+import 'doc/doc_home_screen.dart';
+import 'news/news_home_screen.dart';
 
 class DashboardScreen extends ConsumerWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, required this.onDiscover});
 
-  String _getGreeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
-  }
+  final VoidCallback onDiscover;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final articleCountAsync = ref.watch(articleCountProvider);
+    final textTheme = Theme.of(context).textTheme;
+    final recentArticles = ref.watch(articlesProvider);
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // Background gradient orb
-          Positioned(
-            top: -120,
-            right: -80,
-            child: Container(
-              width: 300,
-              height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF6878FF).withOpacity(0.15),
-                    const Color(0xFF3B82F6).withOpacity(0.05),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: 100,
-            left: -60,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF00D9FF).withOpacity(0.08),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Main content
-          SafeArea(
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                // Header
-                SliverToBoxAdapter(
-                  child: AppPageHeader(
-                    title: 'Welcome to VELION',
-                    overline: _getGreeting(),
-                    icon: Icons.auto_awesome,
-                    titleWidget: Row(
-                      children: [
-                        Text(
-                          'Welcome to ',
-                          style: theme.textTheme.headlineLarge,
-                        ),
-                        ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            colors: [Color(0xFF6878FF), Color(0xFFF4F6FB)],
-                          ).createShader(bounds),
-                          child: Text(
-                            'VELION',
-                            style: theme.textTheme.headlineLarge?.copyWith(
-                              color: Colors.white,
-                              letterSpacing: 0.18,
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _BrandHeader(),
+                  const SizedBox(height: 28),
+                  _WelcomeCard(onDiscover: onDiscover),
+                  const SizedBox(height: 32),
+                  Text('Your library', style: textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  AppDestinationTile(
+                    title: 'Saved articles',
+                    icon: Icons.article_outlined,
+                    accent: const Color(0xFFA6AFFF),
+                    subtitle: _countLabel(ref.watch(articleCountProvider)),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NewsHomeScreen(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  AppDestinationTile(
+                    title: 'Documents',
+                    icon: Icons.folder_outlined,
+                    accent: const Color(0xFF79D6C6),
+                    subtitle: _countLabel(ref.watch(docDocumentCountProvider)),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DocHomeScreen(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Text('Recently saved', style: textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  recentArticles.when(
+                    data: (articles) {
+                      if (articles.isEmpty) {
+                        return AppDestinationTile(
+                          title: 'Save your first article',
+                          subtitle: 'Paste a link to start your reading list',
+                          icon: Icons.add_link_rounded,
+                          accent: const Color(0xFFA6AFFF),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const AddArticleScreen(),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    subtitle: 'Your personal assistant for news, docs, and more.',
-                  ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 32)),
-
-                // Quick Actions Section
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Quick Actions',
-                          style: theme.textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 16),
-                        _QuickActionCard(
-                          icon: Icons.explore_outlined,
-                          title: 'Discover Features',
-                          subtitle: 'Access News, Docs, and more',
-                          gradient: const [Color(0xFF6878FF), Color(0xFF3B82F6)],
-                          onTap: () {
-                            // Navigate to Discover tab - handled by parent
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Activity Overview
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                    child: Text(
-                      'Activity Overview',
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                ),
-
-                // News Stats Card
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: _OverviewCard(
-                      icon: Icons.article_outlined,
-                      title: 'News Articles',
-                      subtitle: 'Saved articles waiting to be read',
-                      valueAsync: articleCountAsync,
-                      color: const Color(0xFF6878FF),
-                    ),
-                  ),
-                ),
-
-                // Docs Stats Card (placeholder for now)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                    child: _OverviewCard(
-                      icon: Icons.folder_outlined,
-                      title: 'Documents',
-                      subtitle: 'Files organized in groups',
-                      value: 0,
-                      color: const Color(0xFF4ECDC4),
-                    ),
-                  ),
-                ),
-
-                const SliverToBoxAdapter(child: SizedBox(height: 100)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QuickActionCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final List<Color> gradient;
-  final VoidCallback onTap;
-
-  const _QuickActionCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.gradient,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: gradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: gradient[0].withOpacity(0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                icon,
-                color: Colors.white,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
-                      fontSize: 13,
-                    ),
+                        );
+                      }
+                      return Column(
+                        children: [
+                          for (final article in articles.take(3))
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: AppDestinationTile(
+                                title: article.displayTitle,
+                                subtitle: article.hostName,
+                                icon: Icons.bookmark_outline_rounded,
+                                accent: const Color(0xFFA6AFFF),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        ArticleDetailScreen(article: article),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, __) => const Text('Recent articles unavailable'),
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: Colors.white.withOpacity(0.7),
-              size: 16,
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _OverviewCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final AsyncValue<int>? valueAsync;
-  final int? value;
-  final Color color;
+String _countLabel(AsyncValue<int> count) => count.when(
+      data: (total) => total == 1 ? '1 item' : '$total items',
+      loading: () => 'Loading…',
+      error: (_, __) => 'Count unavailable',
+    );
 
-  const _OverviewCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.valueAsync,
-    this.value,
-    required this.color,
-  });
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader();
 
   @override
   Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF222747),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFF383F68)),
+          ),
+          child: const CustomPaint(painter: _VelionMark()),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            'VELION',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2.5,
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VelionMark extends CustomPainter {
+  const _VelionMark();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Use the same mark geometry as the brand artwork in logo.html.
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF8290FF), Color(0xFFF4F6FB)],
+      ).createShader(const Rect.fromLTWH(0, 0, 100, 100))
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = 14;
+    canvas.drawPath(
+      Path()
+        ..moveTo(14, 14)
+        ..lineTo(50, 86)
+        ..lineTo(86, 14),
+      paint,
+    );
+    paint.strokeWidth = 10;
+    canvas.drawLine(const Offset(37, 39), const Offset(63, 39), paint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _VelionMark oldDelegate) => false;
+}
+
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard({required this.onDiscover});
+
+  final VoidCallback onDiscover;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF16181F),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1E2029), width: 1),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF262D54), Color(0xFF151927)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFF343B5D)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 24,
+          Semantics(
+            header: true,
+            child: Text(
+              'Welcome back',
+              style: textTheme.headlineLarge?.copyWith(height: 1.15),
             ),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 10),
+          Text(
+            'Keep the articles and documents that matter in one place.',
+            style: textTheme.bodyMedium?.copyWith(
+              color: const Color(0xFFCAD1E7),
+            ),
+          ),
+          const SizedBox(height: 22),
+          FilledButton(
+            onPressed: onDiscover,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFBEC6FF),
+              foregroundColor: const Color(0xFF181F42),
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: Color(0xFF5A5A6A),
-                    fontSize: 12,
-                  ),
+                const Flexible(child: Text('Explore Velion')),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 18,
+                  textDirection: Directionality.of(context),
                 ),
               ],
             ),
           ),
-          if (valueAsync != null)
-            valueAsync!.when(
-              data: (count) => Text(
-                '$count',
-                style: TextStyle(
-                  color: color,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              loading: () => const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF6878FF)),
-              ),
-              error: (_, __) => const Text('-', style: TextStyle(color: Colors.white, fontSize: 24)),
-            )
-          else if (value != null)
-            Text(
-              '$value',
-              style: TextStyle(
-                color: color,
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
         ],
       ),
     );

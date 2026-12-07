@@ -61,7 +61,7 @@ class DocumentViewerScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF0B0D12),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF16181F),
+        backgroundColor: const Color(0xFF161A24),
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(document.name, style: const TextStyle(color: Colors.white)),
       ),
@@ -78,7 +78,7 @@ class DocumentViewerScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'The file may have been moved or deleted',
-              style: TextStyle(color: const Color(0xFF5A5A6A), fontSize: 14),
+              style: TextStyle(color: const Color(0xFFA6ADBD), fontSize: 14),
             ),
           ],
         ),
@@ -264,7 +264,7 @@ class _PdfViewerState extends State<_PdfViewer> {
       child: Scaffold(
         backgroundColor: const Color(0xFF0B0D12),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF16181F),
+          backgroundColor: const Color(0xFF161A24),
           iconTheme: const IconThemeData(color: Colors.white),
           title: Text(
             widget.document.name,
@@ -302,7 +302,7 @@ class _PdfViewerState extends State<_PdfViewer> {
     return Scaffold(
       backgroundColor: const Color(0xFF0B0D12),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF16181F),
+        backgroundColor: const Color(0xFF161A24),
         iconTheme: const IconThemeData(color: Colors.white),
         title: Text(widget.document.name, style: const TextStyle(color: Colors.white)),
       ),
@@ -321,7 +321,7 @@ class _PdfViewerState extends State<_PdfViewer> {
               padding: const EdgeInsets.symmetric(horizontal: 32),
               child: Text(
                 _errorMessage!,
-                style: const TextStyle(color: Color(0xFF5A5A6A), fontSize: 12),
+                style: const TextStyle(color: Color(0xFFA6ADBD), fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -350,7 +350,7 @@ class _ExternalFileViewer extends StatelessWidget {
       child: Scaffold(
         backgroundColor: const Color(0xFF0B0D12),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF16181F),
+          backgroundColor: const Color(0xFF161A24),
           iconTheme: const IconThemeData(color: Colors.white),
           title: Text(
             document.name,
@@ -366,7 +366,7 @@ class _ExternalFileViewer extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(32),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1E2029),
+                    color: const Color(0xFF1E2331),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Icon(
@@ -391,7 +391,7 @@ class _ExternalFileViewer extends StatelessWidget {
                 Text(
                   '${document.displaySize} • ${document.fileExtension.toUpperCase()}',
                   style: const TextStyle(
-                    color: Color(0xFF5A5A6A),
+                    color: Color(0xFFA6ADBD),
                     fontSize: 14,
                   ),
                 ),

@@ -55,7 +55,7 @@ class _DocCreateGroupScreenState extends ConsumerState<DocCreateGroupScreen> {
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: const BoxDecoration(
-          color: Color(0xFF16181F),
+          color: Color(0xFF161A24),
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -87,9 +87,9 @@ class _DocCreateGroupScreenState extends ConsumerState<DocCreateGroupScreen> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Group name',
-                hintStyle: const TextStyle(color: Color(0xFF5A5A6A)),
+                hintStyle: const TextStyle(color: Color(0xFFA6ADBD)),
                 filled: true,
-                fillColor: const Color(0xFF1E2029),
+                fillColor: const Color(0xFF1E2331),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -104,9 +104,9 @@ class _DocCreateGroupScreenState extends ConsumerState<DocCreateGroupScreen> {
               maxLines: 3,
               decoration: InputDecoration(
                 hintText: 'Description (optional)',
-                hintStyle: const TextStyle(color: Color(0xFF5A5A6A)),
+                hintStyle: const TextStyle(color: Color(0xFFA6ADBD)),
                 filled: true,
-                fillColor: const Color(0xFF1E2029),
+                fillColor: const Color(0xFF1E2331),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,

@@ -1,4 +1,7 @@
 import 'package:hive/hive.dart';
+import 'local_ai_service.dart';
+
+enum AiMode { onDevice, gemini }
 
 class SettingsService {
   static const _boxName = 'settings';
@@ -33,18 +36,36 @@ class SettingsService {
     await box.put(_modelKey, model);
   }
 
-  Future<String> getAIProvider() async {
+  Future<String?> getSearchApiKey() async {
     final box = await _settingsBox;
-    return box.get(_providerKey, defaultValue: 'gemini') as String;
+    return box.get('brave_search_api_key') as String?;
   }
 
-  Future<void> setAIProvider(String provider) async {
+  Future<void> setSearchApiKey(String key) async {
     final box = await _settingsBox;
-    await box.put(_providerKey, provider);
+    await box.put('brave_search_api_key', key.trim());
+  }
+
+  Future<AiMode> getAIProvider() async {
+    final box = await _settingsBox;
+    final selected = box.get(_providerKey);
+    if (selected == AiMode.onDevice.name) return AiMode.onDevice;
+    if (selected == AiMode.gemini.name) return AiMode.gemini;
+    final key = await getGeminiApiKey();
+    if (key?.trim().isNotEmpty == true) return AiMode.gemini;
+    return await LocalAiService.isAvailable() ? AiMode.onDevice : AiMode.gemini;
+  }
+
+  Future<void> setAIProvider(AiMode provider) async {
+    final box = await _settingsBox;
+    await box.put(_providerKey, provider.name);
   }
 
   Future<bool> isAIConfigured() async {
+    if (await getAIProvider() == AiMode.onDevice) {
+      return LocalAiService.isAvailable();
+    }
     final apiKey = await getGeminiApiKey();
-    return apiKey != null && apiKey.isNotEmpty;
+    return apiKey?.trim().isNotEmpty == true;
   }
 }

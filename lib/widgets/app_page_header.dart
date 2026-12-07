@@ -12,7 +12,7 @@ class AppPageHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.icon,
-    this.gradientColors = const [Color(0xFF6878FF), Color(0xFF3B82F6)],
+    this.gradientColors = const [Color(0xFF313969), Color(0xFF232949)],
     this.overline,
     this.titleWidget,
     this.trailing,
@@ -51,7 +51,11 @@ class AppPageHeader extends StatelessWidget {
           ),
           const SizedBox(height: 4),
         ],
-        titleWidget ?? Text(title, style: theme.textTheme.headlineLarge),
+        Semantics(
+          header: true,
+          child:
+              titleWidget ?? Text(title, style: theme.textTheme.headlineLarge),
+        ),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
           Text(
@@ -67,13 +71,14 @@ class AppPageHeader extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (icon != null) ...[
             Container(
               width: 46,
               height: 46,
               decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFF383F68)),
                 gradient: LinearGradient(colors: gradientColors),
                 borderRadius: BorderRadius.circular(14),
               ),

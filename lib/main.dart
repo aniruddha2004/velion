@@ -7,6 +7,7 @@ import 'models/doc_group.dart';
 import 'models/doc_document.dart';
 import 'screens/main_shell.dart';
 import 'services/objectbox_service.dart';
+import 'services/news_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,8 @@ void main() async {
   Hive.registerAdapter(DocGroupAdapter());
   Hive.registerAdapter(DocDocumentAdapter());
   await Hive.openBox<NewsArticle>('newsArticles');
+  await Hive.openBox<String>('newsCategories');
+  await NewsRepository().migrateCategories();
   await Hive.openBox<DocGroup>('docGroups');
   await Hive.openBox<DocDocument>('docDocuments');
 
@@ -53,8 +56,8 @@ class VelionApp extends StatelessWidget {
   ThemeData _buildDarkTheme() {
     // Brand colors from Velion logo.html (open-codesign)
     const darkBg = Color(0xFF0B0D12);            // Main background
-    const cardBg = Color(0xFF16181F);             // Card surface
-    const surfaceVariant = Color(0xFF1E2029);     // Input/surface variant
+    const cardBg = Color(0xFF161A24);             // Card surface
+    const surfaceVariant = Color(0xFF1E2331);     // Input/surface variant
     const accentViolet = Color(0xFF6878FF);       // Primary accent from logo
     const accentLight = Color(0xFFF4F6FB);        // Light accent / text
     const subtitleColor = Color(0xFFA6ADBD);      // Subtitle color from logo
@@ -129,7 +132,7 @@ class VelionApp extends StatelessWidget {
           borderSide: const BorderSide(color: accentViolet, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        hintStyle: const TextStyle(color: Color(0xFF5A5A7A)),
+        hintStyle: const TextStyle(color: Color(0xFFA6ADBD)),
       ),
       textTheme: const TextTheme(
         headlineLarge: TextStyle(

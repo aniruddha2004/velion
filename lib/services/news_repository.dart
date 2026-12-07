@@ -1,20 +1,81 @@
 import 'package:hive/hive.dart';
 import 'package:uuid/uuid.dart';
 import '../models/news_article.dart';
-import 'category_service.dart';
 
 class NewsRepository {
   static final NewsRepository _instance = NewsRepository._internal();
   factory NewsRepository() => _instance;
   NewsRepository._internal();
 
-  Box<NewsArticle>? _box;
   final _uuid = const Uuid();
+  final _removingCategories = <String>{};
 
   Future<Box<NewsArticle>> get _newsBox async {
-    _box ??= Hive.box<NewsArticle>('newsArticles');
-    return _box!;
+    return Hive.box<NewsArticle>('newsArticles');
   }
+
+  static const generalCategory = 'general';
+
+  Box<String> get _categories => Hive.box<String>('newsCategories');
+
+  List<String> get categories => [
+        generalCategory,
+        ..._categories.values.toList()
+          ..sort(
+            (a, b) => a.toLowerCase().compareTo(b.toLowerCase()),
+          ),
+      ];
+
+  Stream<List<String>> watchCategories() =>
+      _categories.watch().map((_) => categories);
+
+  Future<void> migrateCategories() async {
+    final available = categories.toSet();
+    await _moveToGeneral((category) => !available.contains(category));
+  }
+
+  Future<void> createCategory(String input) async {
+    final name = input.trim();
+    if (name.isEmpty || name.length > 50) {
+      throw const FormatException('Enter a category name of 1–50 characters.');
+    }
+    final key = name.toLowerCase();
+    if (key == generalCategory || _categories.containsKey(key)) {
+      throw const FormatException('That category already exists.');
+    }
+    await _categories.put(key, name);
+  }
+
+  Future<void> removeCategory(String category) async {
+    final key = category.toLowerCase();
+    if (_categories.get(key) != category ||
+        !_removingCategories.add(category)) {
+      return;
+    }
+    try {
+      await _moveToGeneral((name) => name == category);
+      await _categories.delete(key);
+    } finally {
+      _removingCategories.remove(category);
+    }
+  }
+
+  Future<void> _moveToGeneral(bool Function(String) shouldMove) async {
+    final box = await _newsBox;
+    final updates = {
+      for (final article in box.values)
+        if (shouldMove(article.category))
+          article.id: article.copyWith(category: generalCategory),
+    };
+    if (updates.isNotEmpty) await box.putAll(updates);
+  }
+
+  String _availableCategory(String? category) => category != null &&
+          !_removingCategories.contains(category) &&
+          (category == generalCategory ||
+              _categories.get(category.toLowerCase()) == category)
+      ? category
+      : generalCategory;
 
   Future<List<NewsArticle>> getAllArticles() async {
     final box = await _newsBox;
@@ -60,14 +121,6 @@ class NewsRepository {
   }) async {
     final box = await _newsBox;
 
-    // Auto-categorize if no category provided
-    final autoCategory = category ?? CategoryService.categorize(
-      url: url,
-      title: title,
-      description: description,
-      siteName: siteName,
-    );
-
     final article = NewsArticle(
       id: _uuid.v4(),
       url: url,
@@ -77,7 +130,7 @@ class NewsRepository {
       faviconUrl: faviconUrl,
       siteName: siteName,
       addedAt: DateTime.now(),
-      category: autoCategory,
+      category: _availableCategory(category),
       fullContent: fullContent,
     );
 
@@ -85,9 +138,16 @@ class NewsRepository {
     return article;
   }
 
-  Future<void> updateArticle(NewsArticle article) async {
+  Future<NewsArticle?> updateArticle(
+    String id,
+    NewsArticle Function(NewsArticle) applyUpdate,
+  ) async {
     final box = await _newsBox;
-    await box.put(article.id, article);
+    final current = box.get(id);
+    if (current == null) return null;
+    final updated = applyUpdate(current);
+    await box.put(id, updated);
+    return updated;
   }
 
   Future<void> markAsRead(String id) async {
@@ -130,7 +190,7 @@ class NewsRepository {
     final box = await _newsBox;
     final article = box.get(id);
     if (article != null) {
-      article.category = newCategory;
+      article.category = _availableCategory(newCategory);
       await article.save();
     }
   }
@@ -169,10 +229,13 @@ class NewsRepository {
     final articles = await getAllArticles();
     final lowerQuery = query.toLowerCase();
     return articles.where((article) {
-      final titleMatch = article.title?.toLowerCase().contains(lowerQuery) ?? false;
-      final descMatch = article.description?.toLowerCase().contains(lowerQuery) ?? false;
+      final titleMatch =
+          article.title?.toLowerCase().contains(lowerQuery) ?? false;
+      final descMatch =
+          article.description?.toLowerCase().contains(lowerQuery) ?? false;
       final urlMatch = article.url.toLowerCase().contains(lowerQuery);
-      final siteMatch = article.siteName?.toLowerCase().contains(lowerQuery) ?? false;
+      final siteMatch =
+          article.siteName?.toLowerCase().contains(lowerQuery) ?? false;
       return titleMatch || descMatch || urlMatch || siteMatch;
     }).toList();
   }

@@ -22,7 +22,8 @@ class SettingsNotifier extends StateNotifier<AsyncValue<void>> {
   final SettingsService _service;
   final Ref _ref;
 
-  SettingsNotifier(this._service, this._ref) : super(const AsyncValue.data(null));
+  SettingsNotifier(this._service, this._ref)
+      : super(const AsyncValue.data(null));
 
   Future<void> setGeminiApiKey(String key) async {
     try {
@@ -44,18 +45,10 @@ class SettingsNotifier extends StateNotifier<AsyncValue<void>> {
       state = AsyncValue.error(e, st);
     }
   }
-
-  Future<void> setAIProvider(String provider) async {
-    try {
-      await _service.setAIProvider(provider);
-      state = const AsyncValue.data(null);
-    } catch (e, st) {
-      state = AsyncValue.error(e, st);
-    }
-  }
 }
 
-final settingsNotifierProvider = StateNotifierProvider<SettingsNotifier, AsyncValue<void>>((ref) {
+final settingsNotifierProvider =
+    StateNotifierProvider<SettingsNotifier, AsyncValue<void>>((ref) {
   final service = ref.watch(settingsServiceProvider);
   return SettingsNotifier(service, ref);
 });
