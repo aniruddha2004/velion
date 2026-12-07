@@ -342,7 +342,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                            'Google News and Wikipedia are available without a key. An optional Brave Search key enables general web results.'),
+                            'DuckDuckGo web search and Google News work without a key; Wikipedia is a fallback. A Brave Search key is optional.'),
                         const SizedBox(height: 12),
                         TextField(
                           controller: _searchKeyController,

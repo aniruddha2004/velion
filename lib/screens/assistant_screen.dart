@@ -106,7 +106,16 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       );
       if (!isActive()) return null;
       final plan = tryDecodeAssistantToolPlan(response);
-      if (plan != null) return plan;
+      if (plan != null) {
+        final isChatOnly =
+            plan.steps.every((step) => step.intent == AssistantIntent.chat);
+        if (!isChatOnly || attempt == 1) return plan;
+        repairContext = '$context\nRecheck whether this request needs any '
+            'listed tools before deciding to chat. If it asks for current news '
+            'or web information, choose news or web. If it asks how to use '
+            'Velion, choose appHelp. Do not invent lack of tool access.';
+        continue;
+      }
       repairContext = '$context\nYour previous planner output was invalid:\n'
           '${String.fromCharCodes(response.runes.take(900))}';
     }

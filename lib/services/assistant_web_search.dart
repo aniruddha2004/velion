@@ -100,6 +100,18 @@ class AssistantWebSearch {
       return AssistantSearchResults(
           'Google News', uniqueAssistantSources(await _newsFeed(query)));
     }
+    try {
+      final sources = uniqueAssistantSources(await _duckDuckGo(query));
+      if (sources.isNotEmpty) {
+        return AssistantSearchResults('DuckDuckGo', sources);
+      }
+    } catch (_) {
+      // Some networks challenge automated HTML search requests.
+    }
+    final current = uniqueAssistantSources(await _newsFeed(query));
+    if (current.isNotEmpty) {
+      return AssistantSearchResults('Google News', current);
+    }
     return AssistantSearchResults(
         'Wikipedia', uniqueAssistantSources(await _wikipedia(query)));
   }
@@ -273,6 +285,36 @@ class AssistantWebSearch {
               case final source?)
             source,
     ];
+  }
+
+  Future<List<AssistantSource>> _duckDuckGo(String query) async {
+    final body = await _get(
+      Uri.https('html.duckduckgo.com', '/html/', {'q': query}),
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; Velion/1.0; Android)',
+        'Accept': 'text/html',
+      },
+    );
+    final document = html.parse(body);
+    final sources = <AssistantSource>[];
+    for (final result in document.querySelectorAll('.result')) {
+      final anchor = result.querySelector('.result__a');
+      final title = anchor?.text.trim() ?? '';
+      final rawHref = anchor?.attributes['href'];
+      if (rawHref == null || title.isEmpty) continue;
+      final href = Uri.tryParse(rawHref);
+      final redirected = Uri.tryParse(href?.queryParameters['uddg'] ?? '');
+      final url = redirected ?? href;
+      if (url == null) continue;
+      final source = _source(
+        title,
+        url.toString(),
+        result.querySelector('.result__snippet')?.text ?? '',
+      );
+      if (source != null) sources.add(source);
+      if (sources.length == 5) break;
+    }
+    return sources;
   }
 
   String _field(String item, String tag) =>

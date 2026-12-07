@@ -26,7 +26,7 @@ class LocalAiService {
       return String.fromCharCodes(safe.runes.take(maxLength));
     }
 
-    final prompt = '<|im_start|>system\n${clean(instruction, 500)}'
+    final prompt = '<|im_start|>system\n${clean(instruction, 5000)}'
         '<|im_end|>\n<|im_start|>user\n'
         'Context:\n${clean(article, 3200)}\n\n'
         '${clean(history, 700)}\n'

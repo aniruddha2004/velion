@@ -98,6 +98,7 @@ review proposed saves or changes before they are applied.
   }) async {
     if (plan.isEmpty) return const AssistantReply('Which steps should I take?');
     var sources = previousSources;
+    var searchedInPlan = false;
     final replies = <AssistantReply>[];
     for (var i = 0; i < plan.length; i++) {
       if (cancelled?.call() == true) return const AssistantReply('Stopped.');
@@ -133,7 +134,10 @@ review proposed saves or changes before they are applied.
           previousSources: sources, previousEvidence: previousEvidence);
       if (step.intent == AssistantIntent.web ||
           step.intent == AssistantIntent.news) {
-        sources = reply.sources;
+        sources = searchedInPlan
+            ? uniqueAssistantSources([...sources, ...reply.sources])
+            : reply.sources;
+        searchedInPlan = true;
       }
       replies.add(reply);
       final pendingWrite = plan.skip(i + 1).any((request) =>
@@ -321,10 +325,10 @@ review proposed saves or changes before they are applied.
         return AssistantReply(
             'No matches from ${results.provider}. Try another search.');
       }
-      final keylessWeb = !newsOnly && results.provider == 'Wikipedia';
+      final keylessWeb = !newsOnly && results.provider == 'DuckDuckGo';
       return AssistantReply(
         keylessWeb
-            ? 'Wikipedia matches for “$term”. For broad web search, add a Brave Search key in Settings.'
+            ? 'Web results for “$term” from DuckDuckGo.'
             : '${results.provider} results for “$term”.',
         sources: results.sources,
         synthesize: true,
@@ -362,16 +366,12 @@ review proposed saves or changes before they are applied.
       return const AssistantReply(
           'I don’t have those results. Search first or choose a number from the latest results.');
     }
-    final category =
-        _category(step.category!) ?? (createCategory ? step.category : null);
-    if (category == null) {
-      return AssistantReply(
-          '“${step.category}” is not an existing News category.');
-    }
+    final existingCategory = _category(step.category!);
+    final category = existingCategory ?? step.category!;
     return saveProposal(
       numbers == null ? sources : [for (final n in numbers) sources[n - 1]],
       category,
-      createCategory: createCategory && !news.categories.contains(category),
+      createCategory: createCategory || existingCategory == null,
     );
   }
 

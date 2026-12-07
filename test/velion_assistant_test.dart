@@ -141,6 +141,63 @@ void main() {
     expect(reconsidered, isFalse);
   });
 
+  test('agent serializes a noisy read-and-write plan around observed results',
+      () async {
+    final source = AssistantSource('Indian Railways launches new service',
+        Uri.parse('https://example.com/railways'));
+    final observedCalls = <AssistantRequest>[];
+    final agent = AssistantAgent((steps, sources, evidence) async {
+      observedCalls.addAll(steps);
+      if (steps.single.intent == AssistantIntent.news) {
+        return AssistantReply('Found railway news.',
+            sources: [source], synthesize: true);
+      }
+      expect(sources, [source]);
+      expect(steps.single.intent, AssistantIntent.saveSources);
+      expect(steps.single.resultNumbers, [1]);
+      return const AssistantReply('Review save.', synthesize: false);
+    });
+    final result = await agent.run(
+      initial: AssistantToolPlan([
+        (
+          intent: AssistantIntent.news,
+          query: 'Indian Railways',
+          category: null,
+          resultNumbers: null,
+        ),
+        (
+          intent: AssistantIntent.web,
+          query: 'Railway category',
+          category: null,
+          resultNumbers: null,
+        ),
+        (
+          intent: AssistantIntent.saveSources,
+          query: '',
+          category: 'Railway',
+          resultNumbers: [1],
+        ),
+      ]),
+      previousSources: const [],
+      previousEvidence: null,
+      cancelled: () => false,
+      reconsider: (_) async => AssistantToolPlan([
+        (
+          intent: AssistantIntent.saveSources,
+          query: '',
+          category: 'Railway',
+          resultNumbers: [1],
+        ),
+      ]),
+    );
+    expect(observedCalls.map((step) => step.intent), [
+      AssistantIntent.news,
+      AssistantIntent.saveSources,
+    ]);
+    expect(result.searched, isTrue);
+    expect(result.reply.sources, [source]);
+  });
+
   test(
       'explicitly constrained searches get a date cutoff and deduplicate titles',
       () {
@@ -266,6 +323,45 @@ void main() {
     expect(results.sources.single.snippet, 'A source');
   });
 
+  test('keyless general search parses DuckDuckGo results', () async {
+    final client = MockClient((request) async {
+      expect(request.url.host, 'html.duckduckgo.com');
+      expect(request.url.path, '/html/');
+      expect(request.url.queryParameters['q'], 'Indian Railways');
+      return http.Response('''
+<div class="result">
+  <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Frail&rut=x">Rail service updates</a>
+  <a class="result__snippet">New service announced</a>
+</div>
+''', 200);
+    });
+    final results =
+        await AssistantWebSearch(client).search('Indian Railways', news: false);
+    expect(results.provider, 'DuckDuckGo');
+    expect(results.sources.single.title, 'Rail service updates');
+    expect(results.sources.single.url, Uri.parse('https://example.com/rail'));
+    expect(results.sources.single.snippet, 'New service announced');
+  });
+
+  test('keyless web search falls back when DuckDuckGo blocks the request',
+      () async {
+    final client = MockClient((request) async {
+      if (request.url.host == 'html.duckduckgo.com') {
+        return http.Response('<html>challenge</html>', 202);
+      }
+      expect(request.url.host, 'news.google.com');
+      return http.Response('''
+<rss><channel><item><title>Railway update</title>
+<link>https://example.com/railway</link><source>Example</source>
+</item></channel></rss>
+''', 200);
+    });
+    final results =
+        await AssistantWebSearch(client).search('Indian Railways', news: false);
+    expect(results.provider, 'Google News');
+    expect(results.sources.single.title, 'Railway update');
+  });
+
   test(
       'saving search results writes only after confirmation and skips duplicates',
       () async {
@@ -331,6 +427,23 @@ void main() {
     expect(await citySave.action!.run(), 'Saved 3 to City Tech.');
     expect((await news.getArticlesByCategory('City Tech')), hasLength(3));
     for (final article in await news.getArticlesByCategory('City Tech')) {
+      await news.deleteArticle(article.id);
+    }
+
+    final implicitCategorySave = await assistant.run(
+      (
+        intent: AssistantIntent.saveSources,
+        query: '',
+        category: 'Field Notes',
+        resultNumbers: [2],
+      ),
+      previousSources: urls,
+    );
+    expect(implicitCategorySave.action!.label, 'Create Field Notes and save');
+    expect(news.categories, isNot(contains('Field Notes')));
+    expect(await implicitCategorySave.action!.run(), 'Saved 1 to Field Notes.');
+    expect(await news.getArticlesByCategory('Field Notes'), hasLength(1));
+    for (final article in await news.getArticlesByCategory('Field Notes')) {
       await news.deleteArticle(article.id);
     }
 

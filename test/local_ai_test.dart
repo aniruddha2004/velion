@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:personal_news_assistant/services/article_ai_service.dart';
+import 'package:personal_news_assistant/services/assistant_plan.dart';
 import 'package:personal_news_assistant/services/local_ai_service.dart';
 import 'package:personal_news_assistant/services/objectbox_service.dart';
 import 'package:personal_news_assistant/services/settings_service.dart';
@@ -87,6 +88,28 @@ void main() {
     expect(chunks, ['Hello']);
     finish.complete('Hello there.');
     expect(await response, 'Hello there.');
+  });
+
+  test('on-device planner receives the complete tool catalog', () async {
+    String? prompt;
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+        (call) async {
+      if (call.method == 'generate') {
+        prompt = call.arguments['prompt'] as String;
+        return '{"calls":[{"tool":"news","query":"railways"}],"continue":true}';
+      }
+      fail('Unexpected channel call: ${call.method}');
+    });
+
+    await LocalAiService().generate(
+      requestId: 'planner-catalog-test',
+      instruction: assistantToolCatalog,
+      article: '',
+      question: 'Find rail news and save the best one in Transport.',
+    );
+
+    expect(prompt, contains('moveDocument(query, destination)'));
+    expect(prompt, contains('Use weather only for a forecast request'));
   });
 
   test('existing cloud users keep Gemini until they select on-device AI',

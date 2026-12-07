@@ -36,6 +36,15 @@ class AssistantAgent {
 
     // A tool call can request another decision after the model sees its result.
     for (var round = 0; round < 3 && !cancelled(); round++) {
+      // A small local model can emit a bundle of searches and a dependent
+      // write in one plan. Never guess result indexes or execute speculative
+      // writes against stale/empty sources: perform one read, then let the
+      // planner choose the next step from the actual observation.
+      final readSteps = plan.steps.where(_isRead).toList();
+      final hasWrite = plan.steps.any(_isWrite);
+      if (readSteps.isNotEmpty && hasWrite) {
+        plan = AssistantToolPlan([readSteps.first], continueAfterRead: true);
+      }
       final distinct = plan.steps
           .where((step) => completed.add(
               '${step.intent.name}|${step.query}|${step.category}|${step.resultNumbers}'))
@@ -76,13 +85,35 @@ class AssistantAgent {
     }
 
     if (result != null) return (reply: result, searched: searched);
-    if (cancelled())
+    if (cancelled()) {
       return (reply: const AssistantReply('Stopped.'), searched: false);
+    }
     return (
       reply: await execute(initial.steps, previousSources, previousEvidence),
       searched: false,
     );
   }
+
+  bool _isRead(AssistantRequest step) => const {
+        AssistantIntent.web,
+        AssistantIntent.news,
+        AssistantIntent.weather,
+        AssistantIntent.library,
+        AssistantIntent.articles,
+        AssistantIntent.documents,
+        AssistantIntent.categories,
+        AssistantIntent.summarizeSources,
+      }.contains(step.intent);
+
+  bool _isWrite(AssistantRequest step) => const {
+        AssistantIntent.createCategory,
+        AssistantIntent.removeCategory,
+        AssistantIntent.saveSources,
+        AssistantIntent.moveArticle,
+        AssistantIntent.archiveArticle,
+        AssistantIntent.createGroup,
+        AssistantIntent.moveDocument,
+      }.contains(step.intent);
 
   AssistantReply _merge(
     AssistantReply prior,
