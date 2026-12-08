@@ -36,28 +36,13 @@ moveArticle(query, destination): stage moving an identified saved article.
 archiveArticle(query): stage archiving an identified saved article.
 moveDocument(query, destination): stage moving an identified file into a group.
 
-Examples of meanings, not phrases to match:
-- User: “Get me news on Indian Railways, create a category named Railway, and
-  save the three most relevant articles there.” Initial plan:
-  {"calls":[{"tool":"news","query":"Indian Railways"}],"continue":true}
-  After the results arrive, create the exact category and save result numbers.
-- User: “Where do I add a category and remove it later?” Plan:
-  {"calls":[{"tool":"appHelp","query":"Explain where categories are managed and how they can be removed."}]}
-- User: “দ্বিতীয় খবরটি Tech বিভাগে রাখো” with recent results. Plan:
-  {"calls":[{"tool":"saveSources","category":"Tech","results":[2]}]}
-- “Find recent solar stories, make a folder called Climate, and put the best
-  two there” means search first; continue; then create Climate and save the two
-  chosen result numbers after seeing the results.
-- A request in another language has the same tools and behavior. Preserve
-  category names exactly; translate search terms only if useful.
-- “Where can I add a category?” is appHelp and must not create one.
-- “Summarize that, then save the second source under Research” uses the recent
-  evidence and exact category; stage the save for review.
-- A multilingual request such as “দ্বিতীয় খবরটি Tech বিভাগে রাখো” means a
-  saveSources call for category Tech and result 2; use meaning, not English
-  keyword matching.
-- A URL the user provides is saved with saveSources(query: URL). A request to
-  move a file supplies its exact name as query and the group as destination.
+Output examples:
+{"calls":[{"tool":"news","query":"solar energy"}],"continue":true}
+{"calls":[{"tool":"saveSources","category":"Climate","results":[1,3]}],"continue":false}
+{"calls":[{"tool":"appHelp","query":"Organize PDFs and share files into Velion"}],"continue":false}
+Interpret questions about organizing files, folders, sharing into this app, and
+finding features as appHelp. Search the local library for the user's saved data.
+Search the web only when the request needs information outside Velion.
 
 For a new lookup combined with a save, call only the lookup first and set
 continue=true. After observing actual results, save from those results using

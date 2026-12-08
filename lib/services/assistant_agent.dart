@@ -76,6 +76,7 @@ class AssistantAgent {
 
       // A staged change or a clarification is a user-facing stop point.
       if (!plan.continueAfterRead ||
+          !distinct.any(_isRead) ||
           observation.action != null ||
           observation.needsCity ||
           round == 2) {

@@ -215,7 +215,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               requestId: id,
               question: question,
               context:
-                  '$assistantToolCatalog\nTool observations:\n${observation.text}\n'
+                  'Tool observations:\n${observation.text}\n'
                   '$listings\nResolved place: ${observation.place ?? recentPlace ?? 'unknown'}. '
                   'News categories: ${_assistant.news.categories.join(', ')}.',
               history: history,
