@@ -19,5 +19,11 @@
       "observed": "Retrieved web sources, produced no category/save proposal."
     }
   ],
-  "writes_confirmed": false
+  "writes_confirmed": false,
+  "follow_up": {
+    "build": "60570ed",
+    "prompt": "Find my saved articles about AI.",
+    "status": "partial",
+    "observed": "Returned local library matches including the saved knowledge-graph article about AI agents, plus an unrelated fossil article. Retrieval now works; relevance remains unresolved."
+  }
 }
