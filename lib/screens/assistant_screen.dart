@@ -15,6 +15,7 @@ import '../services/article_ai_service.dart';
 import '../services/assistant_web_search.dart';
 import '../services/assistant_plan.dart';
 import '../services/assistant_agent.dart';
+import '../services/assistant_search_terms.dart';
 import '../services/velion_assistant.dart';
 import '../widgets/news_category_picker.dart';
 import 'article_detail_screen.dart';
@@ -110,7 +111,18 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
       if (plan != null) {
         final isChatOnly =
             plan.steps.every((step) => step.intent == AssistantIntent.chat);
-        if (!isChatOnly || attempt == 1) return plan;
+        if (!isChatOnly || attempt == 1) {
+          return refineSavedSearch(
+              plan,
+              () => _ai.respond(
+                    requestId: requestId,
+                    instruction: savedSearchInstruction,
+                    question: question,
+                    history: history,
+                    jsonSchema: savedSearchSchema,
+                    isCancelled: () => !isActive(),
+                  ));
+        }
         repairContext = '$context\nRecheck whether this request needs any '
             'listed tools before deciding to chat. If it asks for current news '
             'or web information, choose news or web. If it asks how to use '

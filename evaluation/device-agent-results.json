@@ -1,0 +1,23 @@
+{
+  "build": "588374a",
+  "device": "Motorola Edge 50 Neo",
+  "mode": "on-device Qwen 3.5-0.8B",
+  "cases": [
+    {
+      "prompt": "How do I add a PDF to Documents in this app?",
+      "status": "pass",
+      "observed": "Maintained app guide returned; no invented sharing-group steps."
+    },
+    {
+      "prompt": "Find my saved articles about AI.",
+      "status": "unresolved",
+      "observed": "Used local library, returned no matches. Separate inference showed overly broad search terms."
+    },
+    {
+      "prompt": "Find solar power news, create Energy, and save the best two there.",
+      "status": "fail",
+      "observed": "Retrieved web sources, produced no category/save proposal."
+    }
+  ],
+  "writes_confirmed": false
+}
