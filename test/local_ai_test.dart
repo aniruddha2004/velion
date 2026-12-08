@@ -112,6 +112,25 @@ void main() {
     expect(prompt, contains('Use weather only for a forecast request'));
   });
 
+  test('planner schema and the end of a compound request reach the runtime',
+      () async {
+    final question =
+        '${List.filled(60, 'Context.').join(' ')} Save only the second result under Climate.';
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+        (call) async {
+      expect(call.arguments['jsonSchema'], assistantToolSchema);
+      expect(call.arguments['prompt'], contains(question));
+      return '{"calls":[{"tool":"saveSources","category":"Climate","results":[2]}],"continue":false}';
+    });
+    await LocalAiService().generate(
+      requestId: 'long-plan',
+      instruction: assistantToolCatalog,
+      article: '',
+      question: question,
+      jsonSchema: assistantToolSchema,
+    );
+  });
+
   test('existing cloud users keep Gemini until they select on-device AI',
       () async {
     binding.defaultBinaryMessenger.setMockMethodCallHandler(

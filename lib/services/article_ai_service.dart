@@ -33,6 +33,7 @@ class ArticleAiService {
     required String question,
     String context = '',
     String history = '',
+    String? jsonSchema,
     void Function(String)? onChunk,
     bool Function()? isCancelled,
   }) async {
@@ -45,6 +46,7 @@ class ArticleAiService {
         article: context,
         question: question,
         history: history,
+        jsonSchema: jsonSchema,
         onChunk: onChunk,
       );
     }

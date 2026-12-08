@@ -3,6 +3,48 @@ import 'dart:convert';
 import 'assistant_agent.dart';
 import 'velion_assistant.dart';
 
+final assistantToolSchema = jsonEncode({
+  'type': 'object',
+  'properties': {
+    'calls': {
+      'type': 'array',
+      'minItems': 1,
+      'maxItems': 1,
+      'items': {
+        'type': 'object',
+        'properties': {
+          'tool': {
+            'type': 'string',
+            'enum': AssistantIntent.values.map((v) => v.name).toList()
+          },
+          'query': {'type': 'string'},
+          'category': {'type': 'string'},
+          'destination': {'type': 'string'},
+          'results': {
+            'oneOf': [
+              {
+                'type': 'array',
+                'items': {'type': 'integer', 'minimum': 1, 'maximum': 5},
+                'minItems': 1,
+                'maxItems': 5
+              },
+              {
+                'type': 'string',
+                'enum': ['all']
+              },
+            ]
+          },
+        },
+        'required': ['tool'],
+        'additionalProperties': false,
+      },
+    },
+    'continue': {'type': 'boolean'},
+  },
+  'required': ['calls', 'continue'],
+  'additionalProperties': false,
+});
+
 const assistantToolCatalog = """
 You are the Velion agent planner. Understand the request in its original
 language, including informal spelling, implied references, and multiple actions.
@@ -19,10 +61,13 @@ chat(query): ordinary conversation.
 appHelp(query): how to use Velion or where a feature is.
 time(query=""): current device time and date.
 weather(query): current conditions and forecast for a place.
-web(query): current web information, events, places, and non-news lookups.
-news(query): current news headlines.
+web(query): external reference information, events, places. Never use for news headlines or saved items.
+news(query): external current news headlines. Always use news for reporting and news articles.
 summarizeSources(query): summarize the latest search results or evidence.
-library(query), articles(query), documents(query): search local Velion data.
+library(query): search the user's saved items inside this app.
+articles(query): search saved articles by topic. Extract only the topic as query.
+For an unfiltered listing, query is empty. Never copy a topic from examples.
+documents(query): find the user's saved files and document groups.
 categories(query=""): list the user's news categories.
 createCategory(query): stage creation of one named news category.
 removeCategory(query): stage removal of an existing category.
@@ -48,9 +93,8 @@ For a new lookup combined with a save, call only the lookup first and set
 continue=true. After observing actual results, save from those results using
 their actual numbers. Do not run another lookup when the current results satisfy
 the request. For a follow-up, use the latest numbered results in context. Never
-guess result numbers or make up a category, location, or fact. Use one call per
-plan, except a paired createCategory and saveSources when both are explicitly
-needed. Use continue=true only when a read result is needed to finish the task.
+guess result numbers or make up a category, location, or fact. Use exactly one call per plan. To create a category and save results,
+use saveSources; it stages creation of a missing category automatically. Use continue=true only when a read result is needed to finish the task.
 Use news for reported
 headlines; use web for other current facts, events, places, and reference
 questions. Use weather only for a forecast request. When intent is ambiguous,
@@ -150,7 +194,14 @@ AssistantToolPlan? tryDecodeAssistantToolPlan(String output) {
         ));
         continue;
       }
-      final query = item['query'];
+      final query = item['query'] ??
+          (const {
+            AssistantIntent.time,
+            AssistantIntent.categories,
+            AssistantIntent.summarizeSources
+          }.contains(intent)
+              ? ''
+              : null);
       if (query is! String || query.length > 400) return null;
       if ((intent == AssistantIntent.createCategory ||
               intent == AssistantIntent.createGroup) &&

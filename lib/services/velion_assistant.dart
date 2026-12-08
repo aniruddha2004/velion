@@ -84,8 +84,10 @@ bundled Qwen and Gemini with your API key. Settings → Web search configures Br
 News: use the folder dropdown to filter, the folder-plus button to manage
 categories, the archive button to see archived articles, and + to add a link.
 Choose Velion News in Android's share sheet to pick a category for a shared link.
-Documents: create a group with the + button, search for groups or files, and open
-a group to add and manage files. Choose Velion Docs when sharing a file.
+Documents: open Discover → Documents, create a group with the + button, then
+open the group and tap the upload-file button to choose a PDF or other file
+from the system file picker. Search for groups or files in Documents.
+Choose Velion Docs when sharing a file from another app.
 In Chat you can search for articles, documents or groups, look up sources, and
 review proposed saves or changes before they are applied.
 ''';
@@ -232,7 +234,7 @@ review proposed saves or changes before they are applied.
       case AssistantIntent.chat:
         return const AssistantReply('', synthesize: true);
       case AssistantIntent.appHelp:
-        return const AssistantReply('', synthesize: true);
+        return const AssistantReply(appGuide);
       case AssistantIntent.time:
         final now = DateTime.now();
         return AssistantReply(

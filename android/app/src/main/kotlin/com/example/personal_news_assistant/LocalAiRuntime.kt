@@ -77,7 +77,7 @@ internal class LocalAiRuntime(
                     if (id == null || prompt.isNullOrBlank()) {
                         result.error("bad_request", "A prompt is required.", null)
                     } else {
-                        generate(id, prompt, call.argument<Boolean>("stream") == true, result)
+                        generate(id, prompt, call.argument<Boolean>("stream") == true, call.argument<String>("jsonSchema"), result)
                     }
                 }
                 "cancel" -> {
@@ -89,7 +89,7 @@ internal class LocalAiRuntime(
         }
     }
 
-    private fun generate(id: String, prompt: String, streaming: Boolean, result: MethodChannel.Result) {
+    private fun generate(id: String, prompt: String, streaming: Boolean, jsonSchema: String?, result: MethodChannel.Result) {
         if (!available) {
             result.error("unavailable", "On-device AI requires ARM64 Android 9 or newer.", null)
             return
@@ -111,14 +111,16 @@ internal class LocalAiRuntime(
                 promptFile = File.createTempFile("velion-prompt-", ".txt", app.cacheDir)
                 promptFile.writeText(prompt)
                 errorFile = File.createTempFile("velion-runtime-", ".log", app.cacheDir)
-                val builder = ProcessBuilder(
+                val command = mutableListOf(
                     executable.absolutePath,
                     "-m", model.absolutePath,
                     "-f", promptFile.absolutePath,
                     "--no-display-prompt", "--no-conversation", "--no-warmup",
-                    "--simple-io", "-c", "2048", "-n", "192", "-t", "2", "-tb", "2",
+                    "--simple-io", "-c", "4096", "-n", "256", "-t", "2", "-tb", "2",
                     "-ngl", "0", "--temp", "0.25", "--no-perf",
-                ).redirectError(errorFile)
+                )
+                if (jsonSchema != null) command.addAll(listOf("--json-schema", jsonSchema))
+                val builder = ProcessBuilder(command).redirectError(errorFile)
                 builder.environment()["LD_LIBRARY_PATH"] = nativeDir.absolutePath
                 val process = request.start(builder) ?: return@submit
                 process.outputStream.close()

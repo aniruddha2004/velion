@@ -390,7 +390,9 @@ void main() {
       category: null,
       resultNumbers: null,
     ));
-    expect(appHelp.synthesize, isTrue);
+    expect(appHelp.synthesize, isFalse);
+    expect(appHelp.text, VelionAssistant.appGuide);
+    expect(appHelp.text, contains('Choose Velion Docs when sharing a file'));
     expect(appHelp.action, isNull);
     expect(news.categories, ['general']);
 

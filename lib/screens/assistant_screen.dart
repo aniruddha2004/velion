@@ -102,6 +102,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         question: question,
         context: repairContext,
         history: history,
+        jsonSchema: assistantToolSchema,
         isCancelled: () => !isActive(),
       );
       if (!isActive()) return null;
@@ -179,9 +180,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           if (decoded != null) {
             plan = decoded.steps;
             continueAfterRead = decoded.continueAfterRead;
+          } else {
+            if (active()) {
+              setState(() => turn.answer =
+                  'I couldn’t form a valid plan for this request. Please rephrase it or split it into smaller steps. Nothing was changed.');
+            }
+            return;
           }
         } catch (_) {
-          // Explicit commands also work when the model cannot produce a plan.
+          if (active()) {
+            setState(() => turn.answer =
+                'The AI could not plan this request. Please try again. Nothing was changed.');
+          }
+          return;
         }
       }
       if (!active()) return;
@@ -214,8 +225,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
             final plan = await _choosePlan(
               requestId: id,
               question: question,
-              context:
-                  'Tool observations:\n${observation.text}\n'
+              context: 'Tool observations:\n${observation.text}\n'
                   '$listings\nResolved place: ${observation.place ?? recentPlace ?? 'unknown'}. '
                   'News categories: ${_assistant.news.categories.join(', ')}.',
               history: history,

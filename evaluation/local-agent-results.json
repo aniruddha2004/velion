@@ -1,0 +1,126 @@
+{
+  "runtime": "llama.cpp b13006 Linux x86_64 CPU; not Android device validation",
+  "model_sha256": "b4e71cb32694733ba40c69e595a0524dfbc2cabe3c28fb7fef99eed4cf8730bf",
+  "seed": 1,
+  "temperature": 0.25,
+  "context": 4096,
+  "max_tokens": 256,
+  "passed": 7,
+  "total": 11,
+  "scope": "Initial tool and selected argument checks; does not validate full conversations, network retrieval or writes.",
+  "results": [
+    {
+      "case": "saved_articles",
+      "prompt": "Find my saved articles about AI.",
+      "expected": [
+        "articles",
+        "library"
+      ],
+      "passed": false,
+      "response": "{\n  \"calls\": [\n    {\n      \"tool\": \"library\",\n      \"query\": \"saved articles about AI\"\n    }\n  ],\n  \"continue\": true\n}",
+      "exit_code": 0
+    },
+    {
+      "case": "documents",
+      "prompt": "Find my document called budget.pdf.",
+      "expected": [
+        "documents",
+        "library"
+      ],
+      "passed": true,
+      "response": "{\"calls\":[{\"tool\":\"library\",\"query\":\"budget.pdf\"}],\"continue\":true}",
+      "exit_code": 0
+    },
+    {
+      "case": "app_help",
+      "prompt": "How do I add a PDF to Documents in this app?",
+      "expected": [
+        "appHelp"
+      ],
+      "passed": true,
+      "response": "{\"calls\":[{\"tool\":\"appHelp\",\"query\":\"Documents in this app\"}],\"continue\":true}",
+      "exit_code": 0
+    },
+    {
+      "case": "implicit_help",
+      "prompt": "Where can I organize PDFs into folders, and how do I add one from another app?",
+      "expected": [
+        "appHelp"
+      ],
+      "passed": true,
+      "response": "{\n  \"calls\": [\n    {\n      \"tool\": \"appHelp\",\n      \"query\": \"Organize PDFs into folders and add files from another app\"\n    }\n  ],\n  \"continue\": true\n}",
+      "exit_code": 0
+    },
+    {
+      "case": "create_category",
+      "prompt": "Create a news category called Space Watch.",
+      "expected": [
+        "createCategory"
+      ],
+      "passed": true,
+      "response": "{\n  \"calls\":[{\"tool\":\"createCategory\",\"query\":\"Space Watch\"}],\"continue\":true}",
+      "exit_code": 0
+    },
+    {
+      "case": "news",
+      "prompt": "Find recent news about ocean conservation.",
+      "expected": [
+        "news"
+      ],
+      "passed": false,
+      "response": "{\"calls\":[{\"tool\":\"web\",\"query\":\"ocean conservation news\"}],\"continue\":true}",
+      "exit_code": 0
+    },
+    {
+      "case": "weather",
+      "prompt": "What is the weather in Tokyo, Japan?",
+      "expected": [
+        "weather"
+      ],
+      "passed": true,
+      "response": "{\"calls\":[{\"tool\":\"weather\",\"query\":\"Tokyo, Japan\"}],\"continue\":true}",
+      "exit_code": 0
+    },
+    {
+      "case": "time",
+      "prompt": "What time is it?",
+      "expected": [
+        "time"
+      ],
+      "passed": true,
+      "response": "{\"calls\":[{\"tool\":\"time\"}],\"continue\":true}",
+      "exit_code": 0
+    },
+    {
+      "case": "bengali_library",
+      "prompt": "আমার সংরক্ষিত খবর খুঁজে দাও",
+      "expected": [
+        "articles",
+        "library"
+      ],
+      "passed": false,
+      "response": "{\n  \"calls\": [\n    {\n      \"tool\": \"library\",\n      \"query\": \"My saved articles\"\n    }\n  ],\n  \"continue\": false\n}",
+      "exit_code": 0
+    },
+    {
+      "case": "hindi_help",
+      "prompt": "इस ऐप में PDF कैसे जोड़ूं?",
+      "expected": [
+        "appHelp"
+      ],
+      "passed": true,
+      "response": "{\n  \"calls\":[{\"tool\":\"appHelp\",\"query\":\"PDF files in Velion app\"}],\"continue\":true}",
+      "exit_code": 0
+    },
+    {
+      "case": "compound",
+      "prompt": "Find solar power news, create Energy, and save the best two there.",
+      "expected": [
+        "news"
+      ],
+      "passed": false,
+      "response": "{\"calls\":[{\"tool\":\"createCategory\",\"query\":\"Energy\"}],\"continue\":true}",
+      "exit_code": 0
+    }
+  ]
+}

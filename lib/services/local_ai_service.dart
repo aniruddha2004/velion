@@ -19,6 +19,7 @@ class LocalAiService {
     required String article,
     required String question,
     String history = '',
+    String? jsonSchema,
     void Function(String)? onChunk,
   }) async {
     String clean(String text, int maxLength) {
@@ -30,7 +31,7 @@ class LocalAiService {
         '<|im_end|>\n<|im_start|>user\n'
         'Context:\n${clean(article, 3200)}\n\n'
         '${clean(history, 700)}\n'
-        'Request: ${clean(question, 320)}<|im_end|>\n'
+        'Request: ${clean(question, 2000)}<|im_end|>\n'
         '<|im_start|>assistant\n<think>\n\n</think>\n\n';
 
     final subscription = onChunk == null
@@ -49,6 +50,7 @@ class LocalAiService {
       answer = await _channel.invokeMethod<String>('generate', {
         'id': requestId,
         'prompt': prompt,
+        if (jsonSchema != null) 'jsonSchema': jsonSchema,
         if (onChunk != null) 'stream': true,
       });
     } finally {
